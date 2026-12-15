@@ -1,0 +1,37 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+.ssh/
+CloudAuth/
+
+# Runtime data: memories, conversations, logs
+Aether/data/
+Aether/Aether/data/
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.pid
+
+# Private/excluded benchmark fixtures and outputs
+Aether/benchmarks/memory_recall/life_history.py
+Aether/benchmarks/memory_recall/conversation.py
+Aether/benchmarks/memory_recall/results/
+Aether/benchmarks/explorer_quiet_day/results/
+
+# Downloaded model files (Aether/scripts/fetch_voice_models.py)
+Aether/models/
+Aether/static/vendor/
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/

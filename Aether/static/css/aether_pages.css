@@ -1,0 +1,117 @@
+/* The cockpit's look for her other pages (For you, Inner life, Curiosity). They already draw from these variables, so restyling
+   them changes no markup their scripts rely on. */
+
+:root {
+    --bg: var(--ink); --surface: var(--ink-2); --surface-2: var(--ink-3);
+    --border: var(--line); --border-bright: var(--line-2);
+    --text: var(--hi); --text-med: var(--mid); --text-dim: var(--dim);
+}
+
+html { background: var(--bg); }
+body { background: transparent; }
+html, body {
+    font-family: 'Geist', system-ui, sans-serif;
+}
+body::before {
+    content: ''; position: fixed; inset: -30vmax; z-index: -1; pointer-events: none;
+    background:
+        radial-gradient(45vmax 45vmax at 22% 18%, color-mix(in oklab, var(--mood) 16%, transparent), transparent),
+        radial-gradient(40vmax 40vmax at 80% 85%, color-mix(in oklab, var(--mood) 9%, transparent), transparent);
+    animation: drift 40s ease-in-out infinite alternate;
+}
+@keyframes drift { to { transform: translate(6vmax, 5vmax); } }
+main { animation: arrive .55s var(--ease) both; }
+@keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
+:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+
+/* ---- Top bar, the same on every page ---- */
+header { background: transparent; border-bottom: 0; padding: 9px clamp(10px, 1.2vw, 18px); gap: 8px 16px; }
+h1 { font-family: 'Newsreader', Georgia, serif; font-weight: 500; font-size: 1.32rem; letter-spacing: -0.01em; }
+h1 a { color: var(--text-dim); transition: color .2s; }
+h1 a:hover { color: var(--text); }
+h1 a::after { content: ' /'; color: var(--text-dim); opacity: .6; }
+header nav.pages-nav { display: flex; gap: 2px; font-size: 13px; margin-left: auto; flex: none; }
+.controls + nav.pages-nav { margin-left: 0; }
+nav.pages-nav a { color: var(--text-med); padding: 5px 9px; border-radius: 8px; text-decoration: none; transition: color .2s, background .2s; }
+nav.pages-nav a:hover { color: var(--text); background: var(--wash-2); }
+nav.pages-nav a[aria-current] { color: var(--text); background: color-mix(in oklab, var(--mood) 24%, var(--surface-2)); }
+
+/* ---- Common pieces ---- */
+button, input, select, textarea { font-family: inherit; }
+.card { border-radius: 14px; transition: border-color .25s; }
+.card:hover { border-color: var(--border-bright); }
+.card.new { border-color: var(--tint); box-shadow: none; }
+.chip { transition: color .2s, background .2s, border-color .2s, transform .25s var(--ease); }
+.chip:hover { transform: translateY(-1px); }
+.lesson { border-left-color: var(--tint); background: color-mix(in oklab, var(--mood) 8%, transparent); color: var(--text); border-radius: 0 8px 8px 0; }
+.list, aside { scrollbar-width: thin; scrollbar-color: var(--surface-2) transparent; }
+
+/* ---- For you ---- */
+.page-asks .headline { font-family: 'Newsreader', Georgia, serif; font-weight: 500; font-size: 1.45rem; line-height: 1.3; }
+.page-asks h2 { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500; color: var(--text-dim); }
+.page-asks .intro { font-family: 'Newsreader', Georgia, serif; font-size: 1.2rem; line-height: 1.45; color: var(--text-med); }
+.page-asks .rec { border-left-color: var(--tint); background: color-mix(in oklab, var(--mood) 8%, transparent); color: var(--text); }
+.page-asks .tag { border-color: var(--border-bright); color: var(--text-med); }
+.page-asks .card.focus { border-color: var(--tint); box-shadow: none; }
+.page-asks .answer button { border-radius: 10px; transition: transform .25s var(--ease); }
+.page-asks .answer button:not(:disabled):hover { transform: translateY(-1px); }
+.page-asks .answer textarea { border-radius: 10px; }
+
+/* ---- Inner life and Curiosity fill the screen ---- */
+.page-mind, .page-curiosity { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+.page-mind main, .page-curiosity main { height: auto; flex: 1; min-height: 0; }
+.page-mind main { gap: 10px; padding: 0 clamp(8px, 1vw, 14px) clamp(8px, 1vw, 14px); }
+.page-mind section { background: var(--glass); backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+.page-mind section + section { border-left: 1px solid var(--border); }
+.page-mind .bar { background: transparent; border-bottom: 1px solid var(--border); }
+.page-mind .bar h2 { font-weight: 500; }
+.page-mind .bar input { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; }
+.page-mind .list { flex: 1; min-height: 0; }
+.page-mind .entry .head { text-transform: none; letter-spacing: 0; font-weight: 500; }
+
+/* One line: pages beside the title, then what she is on, then the tree's controls */
+.page-curiosity header { flex-wrap: nowrap; }
+.page-curiosity header nav.pages-nav { order: 1; margin-left: 0; }
+.page-curiosity .now { order: 2; flex: 1 1 0; min-width: 0; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.page-curiosity .controls { order: 3; flex: none; }
+.page-curiosity aside { background: var(--glass); backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: 18px 0 0 0; }
+.page-curiosity .legend { background: var(--glass); backdrop-filter: blur(12px); border-radius: 12px; }
+.page-curiosity .controls button, .page-curiosity .controls select { border-color: var(--border); border-radius: 9px; }
+.page-curiosity .seg button { border-radius: 0; transition: background .25s; }
+.page-curiosity .seg button:first-child { border-radius: 9px 0 0 9px; }
+.page-curiosity .seg button:last-child { border-radius: 0 9px 9px 0; }
+.page-curiosity .seg button.on { background: color-mix(in oklab, var(--mood) 28%, var(--surface-2)); }
+.page-curiosity #brief h2, .page-curiosity #brief .headline { font-family: 'Newsreader', Georgia, serif; font-weight: 500; }
+
+/* ---- Turn clips ---- */
+.page-clips button { border-radius: 10px; font-family: inherit; transition: transform .25s var(--ease); }
+.page-clips button:not(:disabled):hover { transform: translateY(-1px); }
+
+/* ---- Phones ---- */
+@media (max-width: 759px) {
+    header { padding: 8px 12px; }
+    header nav.pages-nav { margin-left: 0; width: 100%; order: 9; font-size: 14px; }
+    nav.pages-nav a { flex: 1; text-align: center; padding: 8px 4px; }
+    #now, .now { font-size: 12px; }
+    /* Inner life: swipe between what she remembers and what her mind is doing */
+    .page-mind main { display: flex; grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 8px; padding: 0 8px 8px; }
+    .page-mind main > section { flex: 0 0 calc(100% - 18px); scroll-snap-align: center; scroll-snap-stop: always; }
+    .page-mind .bar input { margin-left: 0; width: 100%; font-size: 16px; }
+    .page-mind .chips { margin-left: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .page-mind .chip { flex: none; }
+    /* Curiosity: the tree above, her notes below */
+    .page-curiosity header { flex-wrap: wrap; }
+    .page-curiosity header nav.pages-nav { order: 9; }
+    .page-curiosity .controls { margin-left: 0; flex-wrap: wrap; gap: 8px; }
+    .page-curiosity main { display: flex; flex-direction: column; grid-template-columns: none; }
+    .page-curiosity #canvas { flex: 1 1 55%; min-height: 0; }
+    .page-curiosity aside { flex: 1 1 45%; min-height: 0; border-radius: 18px 18px 0 0; border-left: 1px solid var(--border); width: 100%; }
+    .page-curiosity .legend { display: none; }
+    .page-asks main { padding-inline: 12px; }
+    .page-asks .card { padding: 14px; }
+    .answer textarea, .bar input { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

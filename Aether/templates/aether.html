@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en" data-density="watch" data-state="idle">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Aether</title>
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem('aetherTheme')||'midnight'}catch(e){document.documentElement.dataset.theme='midnight'}</script>
+    <meta name="theme-color" content="#0c0e14">
+    <script>
+        // Set before first paint: the viewer's own choice, else what fits this screen.
+        (function () {
+            var saved = null;
+            try { saved = localStorage.getItem('aetherDensity'); } catch (e) {}
+            var w = window.innerWidth;
+            if (document.documentElement.dataset.role === 'guest') { document.documentElement.dataset.density = 'talk'; return; }
+            document.documentElement.dataset.density = saved || (w < 1000 ? 'talk' : w < 1400 ? 'watch' : 'deep');
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="/aether/static/css/aether.css?v=2.4">
+    <style>
+        /* Clickable Conversation Message & Turn Inspector Styles */
+        .message-row {
+            position: relative;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .message-row[data-trace-id] {
+            cursor: pointer;
+        }
+        .message-row[data-trace-id]:hover .message-content {
+            border-color: rgba(56, 189, 248, 0.5) !important;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4), 0 0 12px rgba(56, 189, 248, 0.2) !important;
+        }
+        .message-content {
+            position: relative;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .turn-inspect-btn {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 7px;
+            font-size: 0.60rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            color: #94a3b8;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(51, 65, 85, 0.6);
+            border-radius: 4px;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: all 0.15s ease;
+            z-index: 10;
+        }
+        .message-row:hover .turn-inspect-btn {
+            opacity: 1;
+            color: #38bdf8;
+            border-color: rgba(56, 189, 248, 0.5);
+            background: rgba(11, 17, 32, 0.95);
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.25);
+        }
+        .turn-inspect-btn:hover {
+            background: rgba(56, 189, 248, 0.22) !important;
+            color: #f0f9ff !important;
+            border-color: #38bdf8 !important;
+            transform: translateY(-1px);
+        }
+        .message-row.user .turn-inspect-btn {
+            left: 8px;
+            right: auto;
+            background: rgba(30, 58, 138, 0.85);
+            border-color: rgba(96, 165, 250, 0.5);
+            color: #bfdbfe;
+        }
+        .message-row.user:hover .turn-inspect-btn {
+            color: #ffffff;
+            border-color: #93c5fd;
+            background: rgba(30, 58, 138, 0.98);
+        }
+        /* Cockpit Dual-Tab Navigation */
+        .cockpit-tabs-bar {
+            background: #080d1a !important;
+            border-bottom: 1px solid #1e293b !important;
+            padding: 0.4rem 1.25rem !important;
+            display: flex !important;
+            gap: 0.65rem !important;
+            align-items: center !important;
+            flex-shrink: 0 !important;
+        }
+        .cockpit-tab-btn {
+            background: transparent !important;
+            border: 1px solid transparent !important;
+            color: #94a3b8 !important;
+            padding: 0.35rem 0.85rem !important;
+            font-size: 0.72rem !important;
+            font-weight: 600 !important;
+            border-radius: 6px !important;
+            cursor: pointer !important;
+            transition: all 0.15s ease !important;
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        .cockpit-tab-btn:hover {
+            color: #f1f5f9 !important;
+            background: rgba(255, 255, 255, 0.05) !important;
+        }
+        .cockpit-tab-btn.active {
+            color: #38bdf8 !important;
+            background: #0f172a !important;
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.2) !important;
+        }
+        /* Embedded Modal & Button Styles (Bypasses Browser Cache) */
+        .btn-thoughts-popout {
+            background: rgba(16, 185, 129, 0.15) !important;
+            color: #10b981 !important;
+            border: 1px solid rgba(16, 185, 129, 0.35) !important;
+            padding: 2px 7px !important;
+            border-radius: 4px !important;
+            font-size: 0.65rem !important;
+            cursor: pointer !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 4px !important;
+            font-weight: 600 !important;
+            line-height: 1.2 !important;
+            transition: all 0.15s ease !important;
+        }
+        .btn-thoughts-popout:hover {
+            background: rgba(16, 185, 129, 0.3) !important;
+            border-color: #10b981 !important;
+            color: #fff !important;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.35) !important;
+        }
+
+        .thought-modal-backdrop {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background: rgba(3, 7, 18, 0.88) !important;
+            backdrop-filter: blur(10px) !important;
+            z-index: 99999 !important;
+            display: none !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        .thought-modal-backdrop.active {
+            display: flex !important;
+        }
+        #neuralCallInspectModal {
+            z-index: 100050 !important;
+        }
+        #neuralCallInspectModal.active {
+            display: flex !important;
+        }
+        .thought-modal-container {
+            width: 90vw !important;
+            height: 90vh !important;
+            max-width: 90vw !important;
+            max-height: 90vh !important;
+            background: #080c16 !important;
+            border: 1px solid #1e293b !important;
+            border-radius: 12px !important;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(16, 185, 129, 0.18) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: hidden !important;
+        }
+        .thought-modal-header {
+            background: #0d121f !important;
+            border-bottom: 1px solid #1e293b !important;
+            padding: 0.75rem 1.25rem !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 1rem !important;
+            flex-shrink: 0 !important;
+        }
+        .thought-modal-title {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.6rem !important;
+            font-weight: 700 !important;
+            font-size: 0.95rem !important;
+            color: #f8fafc !important;
+        }
+        .thought-modal-toolbar {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.6rem !important;
+        }
+        .thought-modal-body {
+            display: flex !important;
+            flex: 1 !important;
+            overflow: hidden !important;
+        }
+        .thought-list-pane {
+            width: 35% !important;
+            border-right: 1px solid #1e293b !important;
+            display: flex !important;
+            flex-direction: column !important;
+            background: #060911 !important;
+            overflow: hidden !important;
+        }
+        .thought-detail-pane {
+            width: 65% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            background: #080c16 !important;
+            overflow: hidden !important;
+        }
+
+        /* Neural Telemetry 2-Column Body */
+        .neural-telemetry-body {
+            flex: 1 !important;
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 1.25rem !important;
+            padding: 1.25rem !important;
+            overflow-y: auto !important;
+            background: #080c16 !important;
+        }
+        .neural-column {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 1rem !important;
+        }
+        .neural-col-header {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.6rem !important;
+            font-size: 0.90rem !important;
+            font-weight: 700 !important;
+            color: #f1f5f9 !important;
+            padding-bottom: 0.5rem !important;
+            border-bottom: 1px solid #1e293b !important;
+        }
+        .neural-card {
+            background: #0d1322 !important;
+            border: 1px solid #1e293b !important;
+            border-radius: 8px !important;
+            padding: 0.85rem 1rem !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0.6rem !important;
+        }
+        .neural-card-header {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            color: #94a3b8 !important;
+        }
+        .neural-hunch-banner {
+            background: rgba(245, 158, 11, 0.08) !important;
+            border: 1px solid rgba(245, 158, 11, 0.25) !important;
+            border-left: 3px solid #f59e0b !important;
+            border-radius: 6px !important;
+            padding: 0.65rem 0.85rem !important;
+            font-size: 0.82rem !important;
+            line-height: 1.4 !important;
+            color: #fde68a !important;
+            font-style: italic !important;
+        }
+        .neural-gauge-bar {
+            width: 100% !important;
+            height: 8px !important;
+            background: #172033 !important;
+            border-radius: 4px !important;
+            overflow: hidden !important;
+            position: relative !important;
+        }
+        .neural-gauge-fill {
+            height: 100% !important;
+            border-radius: 4px !important;
+            transition: width 0.4s ease !important;
+        }
+        .fill-dopamine {
+            background: linear-gradient(90deg, #f59e0b, #ef4444) !important;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.4) !important;
+        }
+        .fill-emerald {
+            background: linear-gradient(90deg, #10b981, #06b6d4) !important;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.4) !important;
+        }
+
+        /* Modal View Mode Tabs */
+        .modal-view-mode-tabs {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.4rem !important;
+            background: #090e1a !important;
+            padding: 2px !important;
+            border-radius: 6px !important;
+            border: 1px solid #1e293b !important;
+        }
+        .modal-tab-toggle {
+            background: transparent !important;
+            border: none !important;
+            color: #94a3b8 !important;
+            padding: 4px 10px !important;
+            border-radius: 4px !important;
+            font-size: 0.72rem !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            transition: all 0.15s ease !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 5px !important;
+        }
+        .modal-tab-toggle:hover {
+            color: #f1f5f9 !important;
+            background: rgba(255, 255, 255, 0.05) !important;
+        }
+        .modal-tab-toggle.active {
+            background: rgba(16, 185, 129, 0.2) !important;
+            color: #10b981 !important;
+            border: 1px solid rgba(16, 185, 129, 0.35) !important;
+        }
+
+        /* What she is doing now, her aspirations, her memory */
+        .now-box { font-size: 0.72rem; color: #cbd5e1; line-height: 1.4; display: flex; flex-direction: column; gap: 0.3rem; }
+        .now-line { color: #94a3b8; }
+        .now-finding { background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 6px; padding: 0.4rem 0.55rem; color: #e2e8f0; }
+        .now-last { font-size: 0.66rem; color: #94a3b8; }
+        .aspirations-list { display: flex; flex-direction: column; gap: 0.5rem; }
+        .aspiration-card { background: rgba(30, 41, 59, 0.55); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 0.45rem 0.55rem; display: flex; flex-direction: column; gap: 0.25rem; }
+        .aspiration-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+        .aspiration-title { font-weight: 700; font-size: 0.74rem; color: #f1f5f9; }
+        .aspiration-counts { font-size: 0.6rem; color: #94a3b8; white-space: nowrap; }
+        .aspiration-why { font-size: 0.62rem; color: var(--text-dim); }
+        .aspiration-item { font-size: 0.66rem; line-height: 1.35; padding-left: 0.2rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .aspiration-item.found { color: #a7f3d0; }
+        .aspiration-item.asking { color: #fde68a; }
+        .aspiration-item.waiting { color: #93c5fd; }
+        .aspiration-item.empty { color: #64748b; font-style: italic; }
+        .aspiration-ask { font-size: 0.66rem; line-height: 1.35; color: #e9d5ff; border-left: 2px solid #a855f7; padding: 0.15rem 0 0.15rem 0.4rem; display: flex; flex-direction: column; gap: 0.25rem; }
+        .move-answer { display: flex; gap: 0.3rem; align-items: center; flex-wrap: wrap; }
+        .move-answer .move-note { flex: 1; min-width: 6rem; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 4px; color: inherit; font-size: 0.64rem; padding: 0.15rem 0.3rem; }
+        .move-answer button { background: rgba(168, 85, 247, 0.18); border: 1px solid rgba(168, 85, 247, 0.4); border-radius: 4px; color: #e9d5ff; font-size: 0.62rem; padding: 0.1rem 0.45rem; cursor: pointer; }
+        .move-answer button:disabled, .move-answer input:disabled { opacity: 0.5; cursor: default; }
+        .move-error { color: #fca5a5; font-size: 0.6rem; }
+        .aspiration-when { color: #64748b; font-size: 0.58rem; }
+        .memory-dialog { width: min(1100px, 94vw); height: 88vh; display: flex; flex-direction: column; background: #070c18; border: 1px solid #1e293b; border-radius: 12px; overflow: hidden; }
+        .memory-dialog-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 0.75rem 1.1rem; border-bottom: 1px solid #1e293b; background: #0b1120; color: #e2e8f0; }
+        .memory-list { flex: 1; overflow-y: auto; padding: 0.9rem 1.1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0.75rem; align-content: start; }
+        .memory-card { background: #0d1322; border: 1px solid #1e293b; border-radius: 8px; padding: 0.7rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.72rem; color: #cbd5e1; }
+        .memory-goal { font-weight: 700; color: #f1f5f9; font-size: 0.78rem; }
+        .memory-meta { font-size: 0.6rem; color: #64748b; }
+        .memory-step { border-left: 2px solid #334155; padding-left: 0.45rem; }
+        .memory-step.success { border-color: #10b981; }
+        .memory-step.failure { border-color: #f97316; }
+        .memory-status { font-size: 0.56rem; font-weight: 700; color: #94a3b8; }
+        .memory-outcome { color: #94a3b8; font-size: 0.66rem; }
+        .memory-lesson { background: rgba(6, 182, 212, 0.07); border-left: 3px solid #06b6d4; padding: 0.35rem 0.5rem; border-radius: 4px; color: #a5f3fc; }
+
+        /* Neural Synchrony Pill in Navigation Header */
+        .neural-synchrony-pill {
+            background: rgba(16, 185, 129, 0.12) !important;
+            color: #34d399 !important;
+            border: 1px solid rgba(16, 185, 129, 0.35) !important;
+            padding: 0.3rem 0.75rem !important;
+            border-radius: 9999px !important;
+            font-size: 0.74rem !important;
+            cursor: pointer !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 0.45rem !important;
+            transition: all 0.2s ease !important;
+            font-weight: 500 !important;
+        }
+        .neural-synchrony-pill:hover {
+            background: rgba(16, 185, 129, 0.25) !important;
+            border-color: #10b981 !important;
+            color: #fff !important;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.35) !important;
+        }
+        .hindbrain-mini-dot {
+            width: 7px !important;
+            height: 7px !important;
+            border-radius: 50% !important;
+            background: #10b981 !important;
+            box-shadow: 0 0 8px #10b981 !important;
+            animation: pulseDot 2s infinite !important;
+        }
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+
+        /* Stream View Toggle (Threads vs Steps) */
+        .stream-view-toggle {
+            display: inline-flex !important;
+            background: #090e1a !important;
+            border: 1px solid #1e293b !important;
+            border-radius: 4px !important;
+            padding: 1px !important;
+        }
+        .stream-mode-btn {
+            background: transparent !important;
+            border: none !important;
+            color: #94a3b8 !important;
+            padding: 2px 7px !important;
+            font-size: 0.65rem !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            border-radius: 3px !important;
+            transition: all 0.15s ease !important;
+        }
+        .stream-mode-btn.active {
+            background: rgba(16, 185, 129, 0.25) !important;
+            color: #10b981 !important;
+        }
+
+        /* Cognitive Pipeline 5-Stage Visual Flow */
+        .pipeline-telemetry-body {
+            flex: 1 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 1.25rem !important;
+            padding: 1.25rem !important;
+            overflow-y: auto !important;
+            background: #080c16 !important;
+        }
+        .pipeline-grid {
+            display: grid !important;
+            grid-template-columns: repeat(5, 1fr) !important;
+            gap: 0.85rem !important;
+        }
+        .pipeline-card {
+            background: #0d1322 !important;
+            border: 1px solid #1e293b !important;
+            border-radius: 8px !important;
+            padding: 0.85rem !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0.6rem !important;
+        }
+        .pipeline-card-header {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.45rem !important;
+            font-size: 0.76rem !important;
+            font-weight: 700 !important;
+            color: #f1f5f9 !important;
+            padding-bottom: 0.4rem !important;
+            border-bottom: 1px solid #172033 !important;
+        }
+        .gate-candidate-item {
+            background: #090e1a !important;
+            border: 1px solid #172033 !important;
+            border-radius: 6px !important;
+            padding: 0.5rem !important;
+            font-size: 0.68rem !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0.25rem !important;
+        }
+        .gate-badge-pass {
+            background: rgba(16, 185, 129, 0.15) !important;
+            color: #10b981 !important;
+            border: 1px solid rgba(16, 185, 129, 0.35) !important;
+            padding: 1px 5px !important;
+            border-radius: 3px !important;
+            font-size: 0.60rem !important;
+            font-weight: 700 !important;
+        }
+        .gate-badge-drop {
+            background: rgba(244, 63, 94, 0.15) !important;
+            color: #fb7185 !important;
+            border: 1px solid rgba(244, 63, 94, 0.35) !important;
+            padding: 1px 5px !important;
+            border-radius: 3px !important;
+            font-size: 0.60rem !important;
+            font-weight: 700 !important;
+        }
+    </style>
+    <link rel="stylesheet" href="/aether/static/css/aether_themes.css?v=1.2">
+    <link rel="stylesheet" href="/aether/static/css/cockpit.css?v=1.1">
+    <link rel="stylesheet" href="/aether/static/css/aether_modals.css?v=1.1">
+    <style>
+        /* An invited guest's page (server.py serve_index): the conversation only. Her thoughts, feelings, aims and
+           Master's own links, tools and controls are his. */
+        html[data-role="guest"] .now-pill, html[data-role="guest"] .density, html[data-role="guest"] .toplinks,
+        html[data-role="guest"] .dominant-emotions-card, html[data-role="guest"] .mind, html[data-role="guest"] .intel,
+        html[data-role="guest"] .pane-tabs, html[data-role="guest"] .drawer, html[data-role="guest"] .scrim,
+        html[data-role="guest"] .quick-chips-row, html[data-role="guest"] .btn-show { display: none !important; }
+        .guest-note { display: none; }
+        html[data-role="guest"] .guest-note { display: block; margin: 6px 0 0; font-size: 0.78em; opacity: 0.65; text-align: center; }
+        .guest-link-box { display: grid; gap: 6px; margin-top: 6px; }
+        .guest-link-box input { width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.14);
+            background: rgba(255,255,255,0.04); color: inherit; font-size: 0.8em; }
+        #guestList li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    </style>
+</head>
+<body class="cockpit">
+    <div class="ambience" aria-hidden="true"><i></i><i></i></div>
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <h1>Aether</h1>
+        </div>
+        <span id="aetherStatusBadge" class="status-badge badge-ready" role="status">Ready</span>
+        <button id="neuralSynchronyPill" class="ghost-pill now-pill" onclick="window.openNeuralTelemetry && window.openNeuralTelemetry()" title="What she is thinking about right now">
+            <span class="hindbrain-mini-dot"></span><span id="neuralStatusText">Starting up</span>
+        </button>
+
+        <div class="density" role="radiogroup" aria-label="How much to show">
+            <span class="density-thumb" aria-hidden="true"></span>
+            <button role="radio" data-density-pick="talk" title="Only the conversation"><i class="fa-regular fa-comment"></i><span>Talk</span></button>
+            <button role="radio" data-density-pick="watch" title="The conversation and what she is feeling and thinking"><i class="fa-regular fa-eye"></i><span>Watch</span></button>
+            <button role="radio" data-density-pick="deep" title="Everything on one screen"><i class="fa-solid fa-table-columns"></i><span>Deep</span></button>
+        </div>
+
+        <nav class="toplinks" aria-label="Her other pages">
+            <a href="/aether/asks" target="_blank" title="What Aether needs from you, written up in full"><i class="fa-solid fa-envelope-open-text"></i><span>For you</span> <span id="forYouCount"></span></a>
+            <a href="/aether/mind" target="_blank" title="Her memories and what her mind is doing"><i class="fa-solid fa-brain"></i><span>Inner life</span></a>
+            <a href="/aether/curiosity" target="_blank" title="How her questions, thoughts and findings branch"><i class="fa-solid fa-sitemap"></i><span>Curiosity</span></a>
+            <button id="controlsOpenBtn" class="icon-btn" aria-label="Voice and mind controls" aria-expanded="false" aria-controls="controlsDrawer" title="Voice and mind controls"><i class="fa-solid fa-sliders"></i></button>
+        </nav>
+    </header>
+
+    <main class="stage" id="stage">
+        <!-- Her: who she is right now -->
+        <section class="rail pane" id="paneMind" data-pane-label="Her mind">
+            <div class="presence">
+                <div class="orb-wrap"><canvas id="aetherOrbCanvas"></canvas></div>
+                <div id="interimCaption" class="interim-caption"></div>
+                <div class="dominant-emotions-card" id="dominantEmotionsCard">
+                    <div class="dominant-emotions-header">
+                        <span>Feeling</span>
+                        <span id="voiceModulatedBadge" class="voice-mod-badge"><i class="fa-solid fa-volume-high"></i> Speaking</span>
+                    </div>
+                    <div class="dominant-emotions-list" id="dominantEmotionsList"></div>
+                </div>
+            </div>
+
+            <div class="mind" id="consciousnessPanel">
+                <div class="panel">
+                    <div class="panel-title">
+                        <span>Right now</span>
+                        <button id="toggleConsciousnessBtn" class="icon-btn small" title="Refresh" aria-label="Refresh what she is doing"><i class="fa-solid fa-rotate"></i></button>
+                    </div>
+                    <div id="nowThinking" class="now-box"><div class="now-line">Starting up…</div></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-title">
+                        <span>Her thoughts</span>
+                        <button id="btnPopoutThoughts" class="icon-btn small" onclick="window.openThoughtInspector && window.openThoughtInspector()" title="All her thoughts, with prompts" aria-label="Open all her thoughts"><i class="fa-solid fa-expand"></i></button>
+                    </div>
+                    <div id="subvocalStream" class="subvocal-stream-list">
+                        <div class="subvocal-entry baseline" onclick="window.openThoughtInspector && window.openThoughtInspector()">
+                            <span class="subvocal-text">New thoughts appear here as she has them.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- The conversation -->
+        <section class="talk pane" id="paneTalk" data-pane-label="Talk">
+            <div class="chat-container" id="chatContainer"></div>
+            <div class="dock">
+                <div class="quick-chips-row">
+                    <button class="prompt-chip" data-prompt="What have you found out lately?">What did you learn lately?</button>
+                    <button class="prompt-chip" data-prompt="What is today's AgentTrader desk status?">AgentTrader portfolio</button>
+                    <button class="prompt-chip" data-prompt="Give me today's NewsMemory intelligence brief.">Today's AI brief</button>
+                    <button class="prompt-chip" data-prompt="Search ToolScout for open source agent tools.">ToolScout repos</button>
+                </div>
+                <div class="composer">
+                    <button id="micToggleBtn" class="btn-mic" title="Hold while you speak"><i class="fa-solid fa-microphone"></i> Hold to talk</button>
+                    <input type="text" id="textInput" class="text-input-field" placeholder="Ask her anything" autocomplete="off" aria-label="Message to Aether">
+                    <button id="showScreenBtn" class="btn-send btn-show" title="Show her your screen: she answers what you typed about it, pointing at what she means" aria-label="Show her your screen"><i class="fa-solid fa-desktop"></i></button>
+                    <button id="showCameraBtn" class="btn-send btn-show" title="Show her what your camera sees: she answers what you typed about it, pointing at what she means" aria-label="Show her your camera"><i class="fa-solid fa-camera"></i></button>
+                    <button id="sendBtn" class="btn-send" aria-label="Send"><i class="fa-solid fa-arrow-up"></i></button>
+                </div>
+                <div class="dock-foot">
+                    <button id="talkModeBtn" class="ghost-pill" title="Push-to-Talk or Hands-Free"><i class="fa-solid fa-hand"></i> Mode: Push-to-Talk</button>
+                    <span class="hint"><kbd>Space</kbd> hold to talk</span>
+                    <span id="turnTakingBadge" class="hint turn-status"><span id="turnTakingText">Turn-taking: checking…</span></span>
+                </div>
+                <p class="guest-note">Raj, who invited you, can read these conversations.</p>
+            </div>
+        </section>
+
+        <!-- What she is working towards -->
+        <section class="intel pane" id="paneAims" data-pane-label="Aims">
+            <div class="panel-title intel-title">
+                <span>Aspirations</span>
+                <span class="panel-note">what she found out and is asking</span>
+            </div>
+            <div id="aspirationsList" class="aspirations-list"><div class="wm-empty-state">Loading…</div></div>
+        </section>
+    </main>
+
+    <nav class="pane-tabs" aria-label="Sections">
+        <button data-pane-target="paneTalk"><i class="fa-regular fa-comment"></i>Talk</button>
+        <button data-pane-target="paneMind"><i class="fa-solid fa-brain"></i>Her mind</button>
+        <button data-pane-target="paneAims"><i class="fa-regular fa-compass"></i>Aims</button>
+    </nav>
+
+    <!-- Everything to do with setting her up, out of the way until wanted -->
+    <div class="scrim" id="controlsScrim"></div>
+    <aside class="drawer" id="controlsDrawer" aria-label="Voice and mind controls" inert>
+        <div class="drawer-head">
+            <h2>Controls</h2>
+            <button id="controlsCloseBtn" class="icon-btn" aria-label="Close controls"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="drawer-group">
+            <h3>Colours</h3>
+            <div class="themes" id="themePicker" role="radiogroup" aria-label="Colour theme"></div>
+            <label class="switch"><input type="checkbox" id="moodFollow" checked><span>Colour follows her feeling</span></label>
+        </div>
+        <div class="drawer-group">
+            <h3>Hearing you</h3>
+            <label class="field"><span>Microphone</span>
+                <select id="micSelect"><option value="">Default system mic</option></select></label>
+            <label class="field"><span>Language</span>
+                <select id="languageMode"><option value="english">English</option><option value="tanglish">Tanglish</option></select></label>
+            <div class="toggles">
+                <button id="ambientSenseBtn" class="ghost-pill" title="Listen to the room without speaking"><i class="fa-solid fa-music-slash"></i> Ambient Ear: OFF</button>
+                <button id="echoLockBtn" class="ghost-pill" title="Mutes the mic while she speaks"><i class="fa-solid fa-shield-halved"></i> Echo Shield: ON</button>
+                <button id="echoTestBtn" class="ghost-pill" title="Plays a sentence in her voice and checks it is not mistaken for you"><i class="fa-solid fa-ear-listen"></i> <span id="echoTestText">Echo test</span></button>
+            </div>
+            <p class="field-note" id="speakerDiarizationBadge"><i class="fa-solid fa-user-check"></i> Last voice: <span id="speakerDiarizationText">none yet</span></p>
+        </div>
+        <div class="drawer-group">
+            <h3>People &amp; voices</h3>
+            <p class="field-note" id="speakerVoiceStatus">Loading speaker profiles…</p>
+            <div class="pill-row">
+                <button id="enrollMasterBtn" class="ghost-pill" type="button" title="Record a 4-second sample of your voice so Aether recognizes you as the one Master"><i class="fa-solid fa-fingerprint"></i> Enroll Master voice (4s)</button>
+                <button id="resetMasterVoiceBtn" class="ghost-pill" type="button" style="display:none;" title="Clear Master voiceprint to re-record"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+            </div>
+            <ul id="speakerList" class="pref-list" style="margin-top:8px;"><li class="field-note">…</li></ul>
+            <details class="pref-log" style="margin-top:8px;">
+                <summary class="field-note">Add a person</summary>
+                <div style="display:grid;gap:6px;margin-top:6px;">
+                    <input id="newSpeakerName" type="text" placeholder="Name (e.g. Alex)" style="padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:inherit;font-size:0.86em;">
+                    <input id="newSpeakerLocation" type="text" placeholder="Location (e.g. Springfield)" style="padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:inherit;font-size:0.86em;">
+                    <input id="newSpeakerRel" type="text" placeholder="Relationship (optional, e.g. friend)" style="padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:inherit;font-size:0.86em;">
+                    <input id="newSpeakerNotes" type="text" placeholder="Short note (optional)" style="padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:inherit;font-size:0.86em;">
+                    <div class="pill-row">
+                        <button id="addSpeakerVoiceBtn" class="ghost-pill" type="button"><i class="fa-solid fa-microphone"></i> Record 4s &amp; save</button>
+                        <button id="addSpeakerNoVoiceBtn" class="ghost-pill" type="button"><i class="fa-solid fa-user-plus"></i> Save profile</button>
+                    </div>
+                </div>
+            </details>
+        </div>
+        <div class="drawer-group">
+            <h3>Guests</h3>
+            <p class="field-note">An invite link lets someone talk with her from their own device. She stays one person with everyone; your own tools stay yours.</p>
+            <div class="guest-link-box">
+                <input id="guestInviteName" type="text" placeholder="Their name (e.g. Alex)" maxlength="40">
+                <div class="pill-row"><button id="guestInviteBtn" class="ghost-pill" type="button"><i class="fa-solid fa-link"></i> Make invite link</button></div>
+                <div id="guestInviteLink" class="field-note"></div>
+            </div>
+            <ul id="guestList" class="pref-list" style="margin-top:8px;"><li class="field-note">…</li></ul>
+        </div>
+        <div class="drawer-group">
+            <h3>Her voice</h3>
+            <label class="field"><span>Voice</span>
+                <select id="voiceSelect">
+                    <option value="kokoro:blend_adaptive" selected>Kokoro emotion blend</option>
+                    <option value="kokoro:af_heart">Heart (Kokoro, warm)</option>
+                    <option value="kokoro:af_bella">Bella (Kokoro, expressive)</option>
+                    <option value="kokoro:af_nicole">Nicole (Kokoro, intimate)</option>
+                    <option value="kokoro:af_sky">Sky (Kokoro, melodic)</option>
+                    <option value="kokoro:am_fenrir">Fenrir (Kokoro, confident male)</option>
+                    <option value="en-IN-NeerjaExpressiveNeural">Neerja (Indian English, expressive)</option>
+                    <option value="en-IN-NeerjaNeural">Neerja (Indian English)</option>
+                    <option value="pocket:cosette">Cosette (Pocket)</option>
+                    <option value="pocket:alba">Alba (Pocket)</option>
+                    <option value="en-US-AvaNeural">Ava (Microsoft)</option>
+                    <option value="en-IN-PrabhatNeural">Prabhat (Indian English male)</option>
+                    <option value="en-GB-RyanNeural">Ryan (UK male)</option>
+                </select></label>
+        </div>
+        <div class="drawer-group">
+            <h3>Speed of her inner life</h3>
+            <div id="tempoControl" class="tempo">
+                <select id="tempoProfile" aria-label="Mind speed profile">
+                    <option value="machine">Machine (1x)</option>
+                    <option value="quick_human">Quick human (0.5x)</option>
+                    <option value="human">Human (0.25x)</option>
+                    <option value="contemplative">Contemplative (0.1x)</option>
+                    <option value="dreamlike">Dreamlike (0.05x)</option>
+                    <option value="fast_forward">Fast-forward (4x)</option>
+                    <option value="custom" hidden>Custom</option>
+                </select>
+                <input id="tempoSlider" type="range" min="0" max="100" value="50" aria-label="Mind speed">
+                <div class="tempo-row">
+                    <span id="tempoScaleText">1x</span>
+                    <span id="tempoStage">idle</span>
+                    <button id="tempoPauseBtn" class="icon-btn small" title="Pause or resume" aria-label="Pause or resume her inner life"><i class="fa-solid fa-pause"></i></button>
+                    <button id="tempoStepBtn" class="icon-btn small" title="While paused: let one thought happen" aria-label="One thought"><i class="fa-solid fa-forward-step"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="drawer-group">
+            <h3>Memory</h3>
+            <button id="memoryBtn" class="ghost-pill wide" onclick="window.openMemory && window.openMemory()"><i class="fa-solid fa-database"></i> What she remembers (<span id="memoryCount">…</span>)</button>
+        </div>
+        <div class="drawer-group">
+            <h3>How you like her to talk</h3>
+            <ul id="prefList" class="pref-list"><li class="field-note">…</li></ul>
+            <details class="pref-log"><summary class="field-note">Changes</summary><ul id="prefLog" class="pref-list"></ul></details>
+        </div>
+        <div class="drawer-group">
+            <h3>What she wrote down</h3>
+            <ul id="noteList" class="pref-list"><li class="field-note">…</li></ul>
+            <details class="pref-log"><summary class="field-note">Closed</summary><ul id="noteClosed" class="pref-list"></ul></details>
+        </div>
+        <div class="drawer-group">
+            <h3>Energy</h3>
+            <ul id="energyList" class="pref-list"><li class="field-note">…</li></ul>
+            <details class="pref-log"><summary class="field-note">Each provider</summary><ul id="energySources" class="pref-list"></ul></details>
+            <details class="pref-log"><summary class="field-note">Providers per mode</summary><ul id="energyModes" class="pref-list"></ul></details>
+        </div>
+    </aside>
+
+    <!-- Cognitive Thoughts & Prompt Inspector Modal (90% width / 90% height) -->
+    <div id="thoughtInspectorModal" class="thought-modal-backdrop" onclick="if (event.target === this) window.closeThoughtInspector && window.closeThoughtInspector()" style="display: none;">
+        <div class="thought-modal-container">
+            <!-- Modal Header -->
+            <div class="thought-modal-header">
+                <div class="thought-modal-title">
+                    <i class="fa-solid fa-brain-circuit text-emerald me-2"></i>
+                    <span class="title-text">Thought inspector</span>
+                    <span class="ms-3" style="font-size: 0.8rem; color: #94a3b8;">Her thoughts and conversation turns</span>
+                    <span class="trace-count-pill" id="thoughtInspectorCount">0 traces</span>
+                </div>
+                <div class="thought-modal-toolbar">
+                    <div class="search-box" id="inspectorSearchContainer">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="thoughtSearchInput" placeholder="Search thoughts, prompts, models..." />
+                    </div>
+                    <select id="thoughtCategoryFilter" class="category-select">
+                        <option value="">All Categories</option>
+                        <option value="RECENT_FINDING">Thinking over a finding</option>
+                        <option value="CONVERSATION_DELIBERATION">Conversation turns</option>
+                    </select>
+                    <button id="btnRefreshThoughts" class="btn-modal-action" onclick="window.refreshThoughtTraces && window.refreshThoughtTraces()" title="Refresh Traces"><i class="fa-solid fa-rotate"></i></button>
+                    <button id="btnCloseThoughtModal" class="btn-modal-close" onclick="window.closeThoughtInspector && window.closeThoughtInspector()" title="Close [Esc]"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+
+            <!-- Modal Body 1: Thought Stream & Deep Prompt Inspector (Two-Pane Split) -->
+            <div id="thoughtModalBodyInspector" class="thought-modal-body">
+                <!-- Left Pane: Stream List (35%) -->
+                <div class="thought-list-pane">
+                    <div class="pane-header">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <span><i class="fa-solid fa-list-ul me-1"></i> Mode:</span>
+                            <div class="stream-view-toggle">
+                                <button id="btnViewModeThreads" class="stream-mode-btn active" onclick="window.setStreamListMode && window.setStreamListMode('threads')">
+                                    <i class="fa-solid fa-layer-group me-1"></i>Threads
+                                </button>
+                                <button id="btnViewModeSteps" class="stream-mode-btn" onclick="window.setStreamListMode && window.setStreamListMode('steps')">
+                                    <i class="fa-solid fa-shoe-prints me-1"></i>All Steps
+                                </button>
+                            </div>
+                        </div>
+                        <span id="thoughtListStats" style="color: #64748b; font-size: 0.65rem;">Showing 0</span>
+                    </div>
+                    <div id="thoughtTraceList" class="thought-trace-list">
+                        <div class="trace-empty-state">Loading cognitive thought traces...</div>
+                    </div>
+                </div>
+
+                <!-- Right Pane: Deep Inspector (65%) -->
+                <div class="thought-detail-pane" id="thoughtDetailPane">
+                    <div class="detail-empty-state">
+                        <i class="fa-solid fa-brain-circuit" style="font-size: 2.5rem; color: #334155; margin-bottom: 0.8rem;"></i>
+                        <div>Select any thought from the list to inspect its complete prompt, conversation chain, and LLM output.</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Secondary Neural LLM & Decision Inspector Modal (Min 90% Screen Width & Height, Single Unified View) -->
+    <div id="neuralCallInspectModal" class="thought-modal-backdrop" onclick="if (event.target === this) window.closeNeuralCallInspector && window.closeNeuralCallInspector()" style="display: none; z-index: 100050 !important;">
+        <div class="trace-dialog">
+            <header class="trace-head">
+                <h2>Turn trace</h2>
+                <span class="trace-step"><strong id="callInspectStepText">--</strong></span>
+                <div class="trace-meta">
+                    <span id="callInspectTypeBadge" class="badge">--</span>
+                    <span id="callInspectModelBadge" class="badge">--</span>
+                    <span id="callInspectLatencyBadge" class="badge">--</span>
+                </div>
+                <div class="trace-actions">
+                    <button onclick="window.openMemory && window.openMemory()" title="What she remembers"><i class="fa-solid fa-database"></i><span>Memory</span></button>
+                    <span class="label">Copy</span>
+                    <button onclick="window.copyCallPrompt && window.copyCallPrompt()" title="Copy the full prompt"><i class="fa-regular fa-copy"></i><span>Prompt</span></button>
+                    <button onclick="window.copyCallResponse && window.copyCallResponse()" title="Copy the response"><i class="fa-regular fa-copy"></i><span>Response</span></button>
+                    <button onclick="window.copyCallPayload && window.copyCallPayload()" title="Copy the request JSON"><i class="fa-solid fa-code"></i><span>Payload</span></button>
+                    <button class="btn-modal-close" onclick="window.closeNeuralCallInspector && window.closeNeuralCallInspector()" title="Close [Esc]" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </header>
+
+            <nav class="trace-tabs" aria-label="Stages of this turn">
+                <button id="tabBtnDecisionModel" class="cockpit-tab-btn" onclick="window.switchCockpitTab('decision')">
+                    <span class="trace-tab-num">1</span><span class="trace-tab-name" id="tabTitleDecision">Decision model</span>
+                    <span id="tabBadgeDecisionAction" class="badge">--</span>
+                </button>
+                <button id="tabBtnStateOfMind" class="cockpit-tab-btn" onclick="window.switchCockpitTab('state_of_mind')">
+                    <span class="trace-tab-num">2</span><span class="trace-tab-name" id="tabTitleStateOfMind">State of mind</span>
+                    <span id="tabBadgeSomState" class="badge">--</span>
+                </button>
+                <button id="tabBtnPrefrontalLlm" class="cockpit-tab-btn active" onclick="window.switchCockpitTab('llm')">
+                    <span class="trace-tab-num">3</span><span class="trace-tab-name">LLM</span>
+                    <span id="tabBadgeLlmModel" class="badge">--</span>
+                </button>
+            </nav>
+
+            <div class="trace-body">
+                <div id="cockpitViewDecision" class="cockpit-tab-pane trace-grid" style="display: none;">
+                    <div class="trace-col">
+                        <section class="trace-panel key">
+                            <button class="trace-panel-head" type="button"><span class="trace-panel-title" id="boxTitleDecision3">Verdict</span><span class="trace-panel-sub" id="boxSubDecision3">Action and rationale</span></button>
+                            <pre id="decisionInspectResponse" class="trace-text verdict"></pre>
+                        </section>
+                        <section class="trace-panel big">
+                            <button class="trace-panel-head" type="button"><span class="trace-panel-title" id="boxTitleDecision2">Inputs</span><span class="trace-panel-sub" id="boxSubDecision2">Speaker, pitch, conversation</span></button>
+                            <pre id="decisionInspectInputs" class="trace-text "></pre>
+                        </section>
+                    </div>
+                    <div class="trace-col">
+                        <section class="trace-panel ">
+                            <button class="trace-panel-head" type="button"><span class="trace-panel-title" id="boxTitleDecision1">Directive</span><span class="trace-panel-sub" id="boxSubDecision1"></span></button>
+                            <pre id="decisionInspectPrompt" class="trace-text "></pre>
+                        </section>
+                        <section class="trace-panel ">
+                            <button class="trace-panel-head" type="button"><span class="trace-panel-title" id="boxTitleDecision4">Request payload</span><span class="trace-panel-sub" id="boxSubDecision4">Verbatim</span></button>
+                            <pre id="decisionInspectPayload" class="trace-text "></pre>
+                        </section>
+                    </div>
+                </div>
+
+                <div id="cockpitViewStateOfMind" class="cockpit-tab-pane trace-grid" style="display: none;">
+                    <div class="trace-col">
+                        <section class="trace-panel key">
+                            <button class="trace-panel-head" type="button"><span class="trace-panel-title">Verdict</span><span class="trace-panel-sub">Selected state</span></button>
+                            <pre id="somInspectOutput" class="trace-text verdict"></pre>
+                        </section>
+                        <section class="trace-panel ">
+                            <button class="trace-panel-head" type="button"><span class="trace-panel-title">Options weighed</span><span class="trace-panel-sub"></span></button>
+                            <div id="somInspectOptionsList" class="trace-scroll"></div>
+                        </section>
+                    </div>
+                    <div class="trace-col">
+                        <section class="trace-panel ">
+                            <button class="trace-panel-head" type="button"><span class="trace-panel-title">Directive</span><span class="trace-panel-sub">Rules she was given</span></button>
+                            <pre id="somInspectDirective" class="trace-text "></pre>
+                        </section>
+                        <section class="trace-panel ">
+                            <button class="trace-panel-head" type="button"><span class="trace-panel-title">What she was looking at</span><span class="trace-panel-sub">Recent turns or thoughts</span></button>
+                            <pre id="somInspectWindow" class="trace-text "></pre>
+                        </section>
+                    </div>
+                </div>
+
+                <div id="cockpitViewLlm" class="cockpit-tab-pane trace-grid" style="display: grid;">
+                    <div class="trace-col">
+                        <section class="trace-panel key">
+                            <button class="trace-panel-head" type="button"><span class="trace-panel-title">What the model said</span><span class="trace-panel-sub">Verbatim</span></button>
+                            <pre id="callInspectRawResponse" class="trace-text spoken"></pre>
+                        </section>
+                        <div id="callInspectMemorySavedBox" style="display: none;">
+                            <div class="trace-saved-head"><span>Saved to memory this turn</span><span id="callInspectMemActionBadge">SAVED</span></div>
+                            <div id="callInspectMemDetails"></div>
+                        </div>
+                        <section class="trace-panel ">
+                            <button class="trace-panel-head" type="button"><span class="trace-panel-title">What she was told it heard</span><span class="trace-panel-sub">Prompt and conversation</span></button>
+                            <pre id="callInspectUserPrompt" class="trace-text "></pre>
+                        </section>
+                        <section class="trace-panel small">
+                            <button class="trace-panel-head" type="button"><span class="trace-panel-title">Chemistry at the time</span><span class="trace-panel-sub"></span></button><button class="trace-panel-link" onclick="window.switchCockpitTab('state_of_mind')">See the state-of-mind call</button>
+                            <div class="trace-scroll"><div id="callInspectEndocrineGauges"></div></div>
+                        </section>
+                    </div>
+                    <div class="trace-col">
+                        <section class="trace-panel big">
+                            <button class="trace-panel-head" type="button"><span class="trace-panel-title">System prompt</span><span class="trace-panel-sub">Identity, memories, tools</span></button>
+                            <pre id="callInspectSystemPrompt" class="trace-text "></pre>
+                        </section>
+                        <section class="trace-panel closed start-closed">
+                            <button class="trace-panel-head" type="button"><span class="trace-panel-title">Request payload</span><span class="trace-panel-sub">Verbatim</span></button>
+                            <pre id="callInspectPayloadJson" class="trace-text "></pre>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Her memory: the episodes she recalls from in conversation -->
+    <div id="memoryModal" class="thought-modal-backdrop" onclick="if (event.target === this) window.closeMemory()" style="display: none; z-index: 100060 !important;">
+        <div class="memory-dialog">
+            <div class="memory-dialog-head">
+                <div>
+                    <i class="fa-solid fa-database text-cyan me-2"></i><strong>What she remembers</strong>
+                    <span id="memoryModalCount" style="margin-left: 0.75rem; font-size: 0.75rem; color: #94a3b8;"></span>
+                    <div style="font-size: 0.7rem; color: #64748b; margin-top: 2px;">Each episode: what was wanted, what was done and how it went, and the lesson. Most recently recalled or made first.</div>
+                </div>
+                <button class="btn-modal-close" onclick="window.closeMemory()" title="Close [Esc]"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="memory-scroll"><div id="memoryList" class="memory-list"></div></div>
+        </div>
+    </div>
+
+    <!-- Modular Scripts -->
+    
+
+    <script src="/aether/static/js/orb_canvas.js?v=3.3"></script>
+    <script src="/aether/static/js/tts_player.js?v=3.5"></script>
+    <script src="/aether/static/vendor/vad/ort.wasm.min.js"></script>
+    <script src="/aether/static/vendor/vad/bundle.min.js"></script>
+    <script src="/aether/static/js/turn_taking.js?v=1.1"></script>
+    <script src="/aether/static/js/voice_arbiter.js?v=3.8"></script>
+    <script src="/aether/static/js/aether_client.js?v=5.18"></script>
+    <script src="/aether/static/js/lenis.min.js"></script>
+    <script src="/aether/static/js/cockpit.js?v=1.2"></script>
+    <style>
+        .pref-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+        .pref-list li { display: flex; gap: 8px; align-items: flex-start; font-size: 0.86em; }
+        .pref-list li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .pref-list q, .pref-list small { display: block; color: var(--dim); font-size: 0.9em; }
+        .pref-log summary { cursor: pointer; }
+    </style>
+    <script>
+    // Doc 08: the preferences she keeps about how Master likes her to talk. Purging one counts from her next reply.
+    (function () {
+        if (window.AETHER_GUEST) return;
+        const list = document.getElementById('prefList'), log = document.getElementById('prefLog');
+        const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
+        const when = (ts) => new Date(ts * 1000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+        const verbs = { add: 'Kept', change: 'Changed', drop: 'Let go of', expire: 'Time up for', refused: 'Could not keep' };
+        async function load() {
+            let data;
+            try { const r = await fetch('/api/aether/preferences'); if (!r.ok) throw new Error(r.status); data = await r.json(); }
+            catch (e) { list.replaceChildren(el('li', 'Could not load them: ' + e.message)); return; }
+            if (!data.enabled) { list.replaceChildren(el('li', 'Switched off (AETHER_PREFERENCES=0).')); }
+            else if (!data.items.length) { list.replaceChildren(el('li', 'None yet. She keeps them when you tell her how you like her to talk.')); }
+            else list.replaceChildren(...data.items.map((p) => {
+                const li = el('li'), body = el('div', p.text);
+                body.append(el('q', p.quote), el('small', (p.duration === 'today' ? 'For today, until ' + when(p.expires_at) : 'Lasting') + ' · kept ' + when(p.created_at)));
+                const btn = el('button'); btn.className = 'icon-btn small'; btn.title = 'Purge'; btn.setAttribute('aria-label', 'Purge: ' + p.text);
+                btn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                btn.onclick = async () => { btn.disabled = true; await fetch('/api/aether/preferences/' + p.id, { method: 'DELETE' }); load(); };
+                li.append(body, btn); return li;
+            }));
+            log.replaceChildren(...(data.log.length ? data.log : [{ op: 'none' }]).map((g) => g.op === 'none' ? el('li', 'No changes yet.')
+                : el('li', when(g.at) + ' · ' + (verbs[g.op] || g.op) + ' "' + (g.text || '') + '"' + (g.by === 'console' ? ' (you, here)' : g.by === 'time' ? '' : ' (her)') + (g.reason ? ' · ' + g.reason : ''))));
+        }
+        document.getElementById('controlsOpenBtn').addEventListener('click', load);
+        load();
+    })();
+    // Doc 05: her notes, in exact words. The status shown is read from each note's memory; closing one needs your words.
+    (function () {
+        if (window.AETHER_GUEST) return;
+        const list = document.getElementById('noteList'), closed = document.getElementById('noteClosed');
+        const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
+        const when = (ts) => new Date(ts * 1000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+        const kinds = { unanswered: "Couldn't answer you", promise: 'Promise', task: 'Task', ask_master: 'To ask you',
+                        idea: 'Idea to explore', unsaid: "You didn't hear", note: 'Note you asked for' };
+        async function close(n, status, btn) {
+            const words = window.prompt(status === 'done' ? 'What was done? (kept as the evidence)' : 'Why let it go? (kept as the evidence)');
+            if (!words || !words.trim()) return;
+            btn.disabled = true;
+            const r = await fetch('/api/aether/notes/' + n.note_id + '/close', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status, words }) });
+            if (!r.ok) window.alert('Not closed: ' + ((await r.json()).detail || r.status));
+            load();
+        }
+        function item(n, open) {
+            const li = el('li'), body = el('div', '#' + n.note_id + ' ' + (kinds[n.kind] || n.kind) + ': ' + n.words);
+            body.append(el('small', n.status + (n.line ? ' · ' + n.line : '') + ' · written ' + when(n.created_at) + ' by ' + n.by
+                + (n.attempts ? ' · thought over ' + n.attempts + '×' : '')));
+            li.append(body);
+            if (open) for (const [status, icon, label] of [['done', 'fa-check', 'Done'], ['dropped', 'fa-xmark', 'Let go']]) {
+                const btn = el('button'); btn.className = 'icon-btn small'; btn.title = label; btn.setAttribute('aria-label', label + ': ' + n.words);
+                btn.innerHTML = '<i class="fa-solid ' + icon + '"></i>';
+                btn.onclick = () => close(n, status, btn);
+                li.append(btn);
+            }
+            return li;
+        }
+        async function load() {
+            let data;
+            try { const r = await fetch('/api/aether/notes'); if (!r.ok) throw new Error(r.status); data = await r.json(); }
+            catch (e) { list.replaceChildren(el('li', 'Could not load them: ' + e.message)); return; }
+            if (!data.enabled) { list.replaceChildren(el('li', 'Switched off (AETHER_TASKS_NOTES=0).')); }
+            else if (!data.open.length) { list.replaceChildren(el('li', 'Nothing open.')); }
+            else list.replaceChildren(...data.open.map((n) => item(n, true)));
+            const done = (data.all || []).filter((n) => !['open', 'ready', 'stuck', 'needs_detail'].includes(n.status));
+            closed.replaceChildren(...(done.length ? done.map((n) => item(n, false)) : [el('li', 'None yet.')]));
+        }
+        document.getElementById('controlsOpenBtn').addEventListener('click', load);
+        load();
+    })();
+    // Doc 09: her energy, from real provider quota in the call log. A figure nobody reported stays unknown.
+    (function () {
+        if (window.AETHER_GUEST) return;
+        const list = document.getElementById('energyList'), srcs = document.getElementById('energySources'),
+              modesBox = document.getElementById('energyModes');
+        const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
+        const pct = (v) => v == null ? 'unknown' : Math.round(v * 100) + '%';
+        const at = (ts) => ts ? new Date(ts * 1000).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+        const row = (title, small) => { const li = el('li'), b = el('div', title); if (small) b.append(el('small', small)); li.append(b); return li; };
+        async function load() {
+            let d;
+            try { const r = await fetch('/api/aether/energy'); if (!r.ok) throw new Error(r.status); d = await r.json(); }
+            catch (e) { list.replaceChildren(el('li', 'Could not load it: ' + e.message)); return; }
+            const rows = [];
+            if (!d.enabled) rows.push(el('li', 'Pacing is switched off (AETHER_ENERGY=0). The figures are still read from the log.'));
+            if (d.error) rows.push(el('li', 'Could not read the call log: ' + d.error));
+            for (const [k, label] of [['physical', 'Physical (hearing, speaking, replies)'], ['mental', 'Mental (her own thinking)']]) {
+                const p = d.pools[k];
+                rows.push(row(label + ': ' + pct(p.energy),
+                    (p.energy == null && p.known_part != null ? 'the known part is ' + pct(p.known_part) + ', too little to count · ' : '')
+                    + 'known for ' + pct(p.coverage) + ' of calls · from ' + p.basis + (p.next_reset ? ' · next refresh ' + at(p.next_reset) : '')));
+            }
+            const pace = d.pace || {};
+            rows.push(el('li', pace.rest ? 'Her own thinking is resting: ' + pace.why + '.'
+                : pace.factor > 1 ? 'Her own thinking is spaced out: ' + pace.why + '.' : 'Her thinking is not slowed.'));
+            rows.push(el('li', 'Conversation is never slowed by energy.'));
+            list.replaceChildren(...rows);
+            srcs.replaceChildren(...(d.sources.length ? d.sources.map((s) => row(s.source + ': ' + s.status + (s.fraction != null ? ', ' + pct(s.fraction) + ' left' : ''),
+                s.detail + ' · ' + s.calls_24h + ' calls in 24 h · refreshes ' + s.reset_rule)) : [el('li', 'No calls in the last 24 hours.')]));
+            const m = [];
+            for (const [k, label] of [['conversation', 'Conversation'], ['thinking', 'Thinking']]) {
+                const v = (d.modes || {})[k]; if (!v) continue;
+                m.push(row(label + ': route now ' + (v.route_now.join(' → ') || 'unknown'),
+                    'Suggested by the log (not applied): ' + (v.suggested_order.join(' → ') || 'not enough data yet') + ' · rule: ' + v.rule));
+                for (const x of v.measured) m.push(row('  ' + x.ref, Math.round(x.success * 100) + '% answered of ' + x.calls + ' · median '
+                    + (x.median_ms == null ? 'unknown' : x.median_ms + ' ms') + (x.rate_limited ? ' · ' + x.rate_limited + '× 429' : '') + ' · went to ' + x.went_to.join(', ')));
+                for (const x of v.too_few_calls) m.push(row('  ' + x.ref, 'too few calls to judge (' + x.calls + ')'));
+                for (const ref of v.never_called) m.push(row('  ' + ref, 'never called in the log: unknown'));
+            }
+            modesBox.replaceChildren(...(m.length ? m : [el('li', 'Nothing measured yet.')]));
+        }
+        document.getElementById('controlsOpenBtn').addEventListener('click', load);
+        load();
+    })();
+    // Multi-speaker voiceprints and personal user profiles (one Master + named guests).
+    (function () {
+        if (window.AETHER_GUEST) return;
+        const list = document.getElementById('speakerList');
+        const statusEl = document.getElementById('speakerVoiceStatus');
+        const masterBtn = document.getElementById('enrollMasterBtn');
+        const resetBtn = document.getElementById('resetMasterVoiceBtn');
+        const addVoiceBtn = document.getElementById('addSpeakerVoiceBtn');
+        const addNoVoiceBtn = document.getElementById('addSpeakerNoVoiceBtn');
+        if (!list || !statusEl) return;
+        const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
+
+        async function recordPcm16k(seconds = 4.0) {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const src = ctx.createMediaStreamSource(stream);
+            const proc = ctx.createScriptProcessor(4096, 1, 1);
+            const chunks = [];
+            proc.onaudioprocess = (ev) => { chunks.push(new Float32Array(ev.inputBuffer.getChannelData(0))); };
+            src.connect(proc);
+            proc.connect(ctx.destination);
+            await new Promise((r) => setTimeout(r, seconds * 1000));
+            proc.disconnect(); src.disconnect();
+            stream.getTracks().forEach((t) => t.stop());
+            const sr = ctx.sampleRate || 48000;
+            try { await ctx.close(); } catch (_) {}
+            const total = chunks.reduce((s, c) => s + c.length, 0);
+            const ratio = sr / 16000;
+            const out = new Float32Array(Math.floor(total / ratio));
+            let i = 0, acc = 0, n = 0, next = ratio, pos = 0;
+            for (const c of chunks) {
+                for (let k = 0; k < c.length; k++, pos++) {
+                    acc += c[k]; n++;
+                    if (pos + 1 >= next && i < out.length) { out[i++] = acc / n; acc = 0; n = 0; next += ratio; }
+                }
+            }
+            return new Blob([out.subarray(0, i).buffer], { type: 'application/octet-stream' });
+        }
+
+        async function enroll(opts, withAudio) {
+            const fd = new FormData();
+            fd.append('name', opts.name || '');
+            fd.append('is_master', opts.is_master ? 'true' : 'false');
+            fd.append('location', opts.location || '');
+            fd.append('relationship', opts.relationship || '');
+            fd.append('notes', opts.notes || '');
+            if (withAudio) {
+                statusEl.textContent = 'Listening for 4 seconds — speak naturally…';
+                const pcmBlob = await recordPcm16k(4.0);
+                fd.append('file', pcmBlob, 'sample.pcm');
+            }
+            const r = await fetch('/api/aether/speakers/enroll', { method: 'POST', body: fd });
+            const d = await r.json();
+            if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+            return d.profile;
+        }
+
+        async function load() {
+            let d;
+            try { const r = await fetch('/api/aether/speakers'); if (!r.ok) throw new Error(r.status); d = await r.json(); }
+            catch (e) { statusEl.textContent = 'Could not load speakers: ' + e.message; return; }
+            if (!d.voiceprint_ready) {
+                statusEl.textContent = 'Voiceprint model unavailable (' + (d.voiceprint_reason || 'offline') + '); using pitch fallback.';
+            } else if (d.master_enrolled) {
+                statusEl.textContent = 'Voiceprint active · Master enrolled (unrecognized voices will be asked who they are).';
+            } else {
+                statusEl.textContent = 'Voiceprint ready · Enroll your voice once so Aether can tell you apart from others.';
+            }
+            if (resetBtn) resetBtn.style.display = d.master_enrolled ? '' : 'none';
+            const rows = (d.profiles || []).map((p) => {
+                const li = el('li');
+                const body = el('div');
+                const meta = [p.is_master ? 'Sole Master' : (p.relationship || 'Guest'), p.location, p.voice_enrolled ? ('voice ✓ (' + p.sample_count + ')') : 'no voiceprint'].filter(Boolean).join(' · ');
+                body.append(el('span', p.name), el('small', meta));
+                if (p.notes) body.append(el('small', p.notes));
+                li.append(body);
+                if (!p.is_master) {
+                    const del = el('button', 'Remove');
+                    del.className = 'ghost-pill';
+                    del.type = 'button';
+                    del.onclick = async () => {
+                        await fetch('/api/aether/speakers/' + encodeURIComponent(p.speaker_id), { method: 'DELETE' });
+                        load();
+                    };
+                    li.append(del);
+                }
+                return li;
+            });
+            list.replaceChildren(...(rows.length ? rows : [el('li', 'No profiles yet.')]));
+        }
+
+        if (masterBtn) masterBtn.onclick = async () => {
+            masterBtn.disabled = true;
+            try { await enroll({ name: 'Master', is_master: true }, true); await load(); }
+            catch (e) { statusEl.textContent = 'Enrollment failed: ' + e.message; }
+            finally { masterBtn.disabled = false; }
+        };
+        if (resetBtn) resetBtn.onclick = async () => {
+            await fetch('/api/aether/speakers/master/reset-voice', { method: 'POST' });
+            load();
+        };
+        const submitGuest = async (withAudio) => {
+            const name = (document.getElementById('newSpeakerName')?.value || '').trim();
+            if (!name) { statusEl.textContent = 'Enter a name first.'; return; }
+            const opts = {
+                name,
+                is_master: false,
+                location: (document.getElementById('newSpeakerLocation')?.value || '').trim(),
+                relationship: (document.getElementById('newSpeakerRel')?.value || '').trim(),
+                notes: (document.getElementById('newSpeakerNotes')?.value || '').trim(),
+            };
+            try {
+                await enroll(opts, withAudio);
+                ['newSpeakerName', 'newSpeakerLocation', 'newSpeakerRel', 'newSpeakerNotes'].forEach((id) => {
+                    const inp = document.getElementById(id); if (inp) inp.value = '';
+                });
+                await load();
+            } catch (e) { statusEl.textContent = 'Could not save person: ' + e.message; }
+        };
+        if (addVoiceBtn) addVoiceBtn.onclick = () => submitGuest(true);
+        if (addNoVoiceBtn) addNoVoiceBtn.onclick = () => submitGuest(false);
+
+        window.refreshSpeakers = load;
+        document.getElementById('controlsOpenBtn').addEventListener('click', load);
+        load();
+    })();
+
+    // Guests: invite links (shown once), who is invited, and revoking (core/access.py).
+    (function () {
+        if (window.AETHER_GUEST) return;
+        const listEl = document.getElementById('guestList');
+        const linkEl = document.getElementById('guestInviteLink');
+        const nameEl = document.getElementById('guestInviteName');
+        const btn = document.getElementById('guestInviteBtn');
+        if (!listEl || !btn) return;
+        const when = (t) => t ? new Date(t * 1000).toLocaleString() : 'not yet';
+        const note = (text) => { const li = document.createElement('li'); li.className = 'field-note'; li.textContent = text; return li; };
+        async function load() {
+            let d;
+            try { const r = await fetch('/api/aether/guests'); if (!r.ok) throw new Error(r.status); d = await r.json(); }
+            catch (e) { listEl.replaceChildren(note('Could not load guests: ' + e.message)); return; }
+            const live = (d.guests || []).filter((g) => !g.revoked_at);
+            if (!live.length) { listEl.replaceChildren(note('No one invited yet.')); return; }
+            listEl.replaceChildren(...live.map((g) => {
+                const li = document.createElement('li');
+                const who = document.createElement('span');
+                const t = g.today || {}, lim = g.limits || {};
+                who.textContent = `${g.name} · last here ${when(g.last_seen)} · today ${t.turn || 0}/${lim.turn ?? '?'} turns`;
+                const b = document.createElement('button');
+                b.className = 'ghost-pill'; b.type = 'button'; b.textContent = 'Revoke';
+                b.onclick = async () => {
+                    if (!confirm(`Revoke ${g.name}'s invite? Their link stops working at once.`)) return;
+                    b.disabled = true;
+                    await fetch('/api/aether/guests/' + encodeURIComponent(g.guest_id), { method: 'DELETE' });
+                    load();
+                };
+                li.append(who, b);
+                return li;
+            }));
+        }
+        btn.onclick = async () => {
+            const name = nameEl.value.trim();
+            if (!name) { linkEl.textContent = 'Enter their name first.'; return; }
+            btn.disabled = true;
+            try {
+                const r = await fetch('/api/aether/guests', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                                              body: JSON.stringify({ name }) });
+                const d = await r.json();
+                if (!r.ok) throw new Error(d.detail || r.status);
+                nameEl.value = '';
+                linkEl.textContent = `Send this to ${d.name} only. It is shown this once:`;
+                const box = document.createElement('input');
+                box.readOnly = true; box.value = d.link;
+                box.onclick = () => { box.select(); navigator.clipboard?.writeText(d.link).catch(() => {}); };
+                linkEl.appendChild(box);
+            } catch (e) { linkEl.textContent = 'Could not make the link: ' + e.message; }
+            btn.disabled = false;
+            load();
+        };
+        document.getElementById('controlsOpenBtn').addEventListener('click', load);
+    })();
+    </script>
+</body>
+</html>

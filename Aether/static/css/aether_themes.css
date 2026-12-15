@@ -1,0 +1,49 @@
+/* Colour themes, shared by every page. Chosen in the cockpit's Controls and kept per browser (html[data-theme]).
+   --mood is the theme's accent, leaning toward her feeling (--feeling) when "Colour follows her feeling" is on. */
+
+@property --mood { syntax: '<color>'; inherits: true; initial-value: #7c8cff; }
+
+:root, [data-theme="midnight"] {
+    --ink: #0c0e14; --ink-2: #12151d; --ink-3: #1a1e29;
+    --hi: #eef0f6; --mid: #a4abbb; --dim: #6f7687; --tint-base: #dfe3ee;
+    --accent: #7c8cff;
+    color-scheme: dark;
+}
+[data-theme="ember"] {
+    --ink: #120e0b; --ink-2: #1b1511; --ink-3: #272019;
+    --hi: #f5eee6; --mid: #b9ab9c; --dim: #84776a; --tint-base: #f2dfc8;
+    --accent: #e8a15b;
+}
+[data-theme="moss"] {
+    --ink: #0b110e; --ink-2: #111a15; --ink-3: #1a261f;
+    --hi: #e9f1eb; --mid: #a3b5a9; --dim: #6e8175; --tint-base: #d5eadb;
+    --accent: #79c99c;
+}
+[data-theme="ocean"] {
+    --ink: #07111a; --ink-2: #0c1924; --ink-3: #142532;
+    --hi: #e6f2f8; --mid: #9db4c2; --dim: #688091; --tint-base: #cfeaf3;
+    --accent: #54c0da;
+}
+[data-theme="plum"] {
+    --ink: #120c17; --ink-2: #1a1221; --ink-3: #261b2f;
+    --hi: #f3ecf7; --mid: #b5a6bf; --dim: #80718b; --tint-base: #ead8f2;
+    --accent: #c58be0;
+}
+[data-theme="paper"] {
+    --ink: #f4f1ea; --ink-2: #fbf9f4; --ink-3: #e9e5db;
+    --hi: #211f1b; --mid: #57534b; --dim: #7d786e; --tint-base: #2b2a33;
+    --accent: #5660c4;
+    color-scheme: light;
+}
+
+:root {
+    --mood: color-mix(in oklab, var(--accent) 75%, var(--feeling, var(--accent)));
+    --line: color-mix(in srgb, var(--hi) 8%, transparent);
+    --line-2: color-mix(in srgb, var(--hi) 15%, transparent);
+    --wash: color-mix(in srgb, var(--hi) 4%, transparent);
+    --wash-2: color-mix(in srgb, var(--hi) 8%, transparent);
+    --glass: color-mix(in srgb, var(--ink-2) 74%, transparent);
+    --tint: color-mix(in oklab, var(--mood) 45%, var(--tint-base));
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    transition: --mood 1.8s ease;
+}

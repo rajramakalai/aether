@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aether Mind Visualizer</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a30;--panel2:#18223d;--line:#2a3658;--text:#e6ebf7;--muted:#9aa7c7;--accent:#7dd3fc;--good:#34d399;--warn:#fbbf24;--bad:#f87171;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f5f7fc;--panel:#ffffff;--panel2:#eef2fb;--line:#d3dbee;--text:#18213a;--muted:#5a6788;--accent:#0369a1;--good:#047857;--warn:#a16207;--bad:#b91c1c}}
+:root[data-theme="light"]{--bg:#f5f7fc;--panel:#ffffff;--panel2:#eef2fb;--line:#d3dbee;--text:#18213a;--muted:#5a6788;--accent:#0369a1;--good:#047857;--warn:#a16207;--bad:#b91c1c}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 80px}
+header h1{font-size:clamp(24px,5vw,38px);margin:8px 0 6px;letter-spacing:-.02em}
+header p{color:var(--muted);max-width:880px;margin:6px 0}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:0 -16px 8px;padding:8px 16px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
+nav a{color:var(--muted);text-decoration:none;font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:99px}
+nav a:hover{color:var(--text);border-color:var(--accent)}
+section{margin:34px 0}
+h2{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 14px;max-width:880px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.chip{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid;vertical-align:middle}
+.built{color:var(--good);border-color:var(--good)}.planned{color:var(--warn);border-color:var(--warn)}.insp{color:var(--accent);border-color:var(--accent)}
+.note{border-left:3px solid var(--warn);padding:8px 12px;background:var(--panel2);border-radius:0 8px 8px 0;color:var(--muted);font-size:13.5px;margin:12px 0}
+.bar{height:9px;background:var(--panel2);border-radius:5px;position:relative;overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--accent)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:8px;align-items:center;margin:5px 0;font-size:13px}
+.row .label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gate{position:relative}.gate b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}
+button,select,input[type=range]{font:inherit;color:var(--text)}
+button,select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:600}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
+svg text{fill:var(--muted);font-size:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;margin:6px 0}
+.legend label{display:flex;gap:5px;align-items:center;cursor:pointer}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+pre{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;font:12px/1.5 var(--mono);margin:8px 0;white-space:pre-wrap;word-break:break-word}
+.metric{display:flex;flex-direction:column;background:var(--panel2);border-radius:10px;padding:8px 12px;min-width:100px}
+.metric b{font-size:20px}.metric span{font-size:11px;color:var(--muted)}
+.metrics{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.tree li{margin:4px 0}.tree{padding-left:20px;margin:6px 0}
+.fail{color:var(--bad)}.ok{color:var(--good)}
+details{margin:8px 0}summary{cursor:pointer;color:var(--accent)}
+footer{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Aether: how the mind works, and what is real</h1>
+  <p>Aether is built around the human <em>pattern</em> of thinking: memories that surface on their own, emotion that persists and interacts, attention that narrows under overload. The language model still does the reasoning and speaking; this page is about the machinery around it.</p>
+  <p><span class="chip built">built</span> means it exists in code and is tested. <span class="chip planned">planned</span> means it does not exist yet. <span class="chip insp">inspiration</span> marks a neuroscience idea the design borrows from, without claiming equivalence.</p>
+  <div class="note">Every chart on this page is computed by the project's real code, or by a JavaScript port that the build checks against the real code (<span id="parityNote"></span>). Built <span id="built"></span>. Regenerate with <code>Aether/venv/Scripts/python.exe scripts/build_visualizer.py</code>.</div>
+</header>
+<nav>
+  <a href="#flow">Overview</a><a href="#resonance">Memory resonance</a><a href="#appraiser">State of mind</a><a href="#chem">Chemistry</a><a href="#iris">Iris</a><a href="#memory">Memory tree</a><a href="#events">Event stream</a><a href="#status">Built vs pending</a><a href="#inspire">Inspirations</a>
+</nav>
+
+<section id="flow">
+  <h2>1. Overview</h2>
+  <p class="sub">What happens to one thing Master says, or one of Aether's own thoughts.</p>
+  <div class="card scroll">
+  <svg viewBox="0 0 1100 330" width="100%" style="min-width:760px" role="img" aria-label="Flow of one percept through the mind">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+    <g id="flowBoxes"></g>
+  </svg>
+  </div>
+  <p class="sub" style="margin-top:10px">Green boxes are built. Amber boxes are planned and do not exist yet. The iris sits across the whole path: when emotion and memory load get too high it narrows what is allowed through.</p>
+</section>
+
+<section id="resonance">
+  <h2>2. Memories surface on their own <span class="chip built">built</span></h2>
+  <p class="sub">Each sentence is embedded (EmbeddingGemma 2, on the local GPU) and compared with every stored memory. Only matches above the gate surface; a validator then checks the survivors. The cosines below are real.</p>
+  <div class="grid g2" id="resCards"></div>
+  <div class="note">A short reply such as "okay, it works, thanks" carries too little meaning to reach the gate on its own; the longer sentence about the headers does. That is a real limitation of matching one sentence at a time. Unrelated memories still score around 0.63 to 0.70 with this embedder, so a cosine threshold alone is not enough. That is why the gate sits at <span id="floorVal"></span> and a language-model validator judges what survives ("would a person be reminded of this?"). The validator runs <em>before</em> any emotion is injected, so a rejected memory leaves no trace.</div>
+</section>
+
+<section id="appraiser">
+  <h2>3. Judging a state of mind <span class="chip built">built</span></h2>
+  <p class="sub">Models can judge a <em>state of mind</em> from what is happening; they cannot judge hormone levels. The fast appraiser scores a window of experience against 15 states plus a "nothing stirring" prototype, then a fixed conversion turns changes in that judgement into chemical impulses.</p>
+  <div class="metrics" id="appStats"></div>
+  <div class="grid g2" id="appCards"></div>
+  <div class="note">The held-out sentences were written by the same author as the examples, and the sets are small. Treat the numbers as a regression guard, not as proof. The appraiser only <em>raises</em> channels; lowering comes from fading, mutual suppression and cues.</div>
+</section>
+
+<section id="chem">
+  <h2>4. Chemistry: emotions that fade, clash and turn into each other <span class="chip built">built</span></h2>
+  <p class="sub">Thirteen channels fade to their resting level at different speeds, suppress each other, and can be converted by an appraisal cue. Choose a recorded scenario, or play with the live panel (time runs 10x).</p>
+  <div class="card">
+    <div class="ctrl"><select id="chemSel"></select><button id="chemPlay" class="primary">Play</button><input type="range" id="chemT" min="0" max="100" value="0"><span id="chemTLabel" style="min-width:70px"></span></div>
+    <p id="chemDesc" class="sub" style="margin:4px 0"></p>
+    <div class="legend" id="chemLegend"></div>
+    <svg id="chemChart" viewBox="0 0 700 270" width="100%"></svg>
+    <div id="chemEvents" class="sub" style="font-size:12.5px"></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3 style="margin:0 0 4px;font-size:16px">Live panel</h3>
+    <p class="sub" style="margin:0 0 6px">Runs the same dynamics in your browser. Injections share a per-second budget, so mashing a button cannot make it run away.</p>
+    <div class="ctrl"><button data-live="shock">Shock</button><button data-live="reassure">Reassure</button><button data-live="solved">Problem solved</button><button data-live="mistake">Own mistake</button><button data-live="flood">Flood (30 shocks)</button><button data-live="reset">Reset</button><span id="liveClock" class="sub" style="margin:0 6px"></span></div>
+    <div id="liveBars"></div>
+    <div id="liveInfo" class="sub" style="font-size:12.5px"></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3 style="margin:0 0 6px;font-size:16px">Fading (time constants)</h3><div class="scroll"><table id="tauTable"></table></div></div>
+    <div class="card"><h3 style="margin:0 0 6px;font-size:16px">Who suppresses whom</h3><div class="scroll"><table id="inhTable"></table></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3 style="margin:0 0 6px;font-size:16px">Conversion cues</h3><div class="scroll"><table id="trTable"></table></div></div>
+</section>
+
+<section id="iris">
+  <h2>5. The iris: overload narrows attention <span class="chip built">built</span></h2>
+  <p class="sub">Overload blends emotional load, how full the memory buffer is, and how often memories keep resurfacing. The iris closes quickly and reopens slowly; closed, it raises the gate, lets fewer memories through and cuts how much memory emotion is injected.</p>
+  <div class="card">
+    <div class="ctrl"><button id="irisPlay" class="primary">Play</button><input type="range" id="irisT" min="0" max="160" value="0"><span id="irisTLabel" style="min-width:70px"></span></div>
+    <div class="grid g2">
+      <div><svg id="irisChart" viewBox="0 0 700 220" width="100%"></svg></div>
+      <div><svg id="irisAperture" viewBox="0 0 220 160" width="100%" style="max-height:200px"></svg><div class="metrics" id="irisMetrics"></div></div>
+    </div>
+    <p id="irisDesc" class="sub" style="margin:4px 0"></p>
+  </div>
+  <div class="note">Loop guard: a memory injects its emotion once when it enters the buffer, then rests (<span id="refr"></span> s), then injects less each time it returns. Dopamine-like momentum only ever receives emotion through a small capped term.</div>
+</section>
+
+<section id="memory">
+  <h2>6. Memory is a tree of what was tried <span class="chip built">built</span></h2>
+  <p class="sub">A finished episode is distilled into a goal, the actions tried, their outcomes and lessons. Failures stay as dead ends. Raw events stay in the event log, and each node records which events it came from. Exact phrases are kept verbatim only if they truly occur in the source.</p>
+  <div class="grid g2">
+    <div class="card"><h3 style="margin:0 0 6px;font-size:16px">An episode as the writer stored it <span class="chip insp">example from a live run</span></h3><div id="treeEx"></div></div>
+    <div class="card"><h3 style="margin:0 0 6px;font-size:16px">Remembered emotion deteriorates, it never perishes</h3><svg id="decayChart" viewBox="0 0 640 250" width="100%"></svg><div class="legend" id="decayLegend"></div><p class="sub" style="font-size:12.5px;margin:4px 0">Solid: emotional charge as a share of the original. Dashed: the floor (<span id="floorFrac"></span>). Heavier situations fade more slowly. Recall resets the floor.</p></div>
+  </div>
+</section>
+
+<section id="events">
+  <h2>7. Everything is a typed event <span class="chip built">built</span></h2>
+  <p class="sub">So the mind can tell a memory from a thought, and Master's words from its own. This is what the forebrain sees (real rendering code):</p>
+  <pre id="evPre"></pre>
+  <p class="sub" style="font-size:12.5px">The same events are stored in a bounded log and served at <code>/api/aether/events</code>. Memories point back to the event ids they were distilled from.</p>
+</section>
+
+<section id="status">
+  <h2>8. Built, and what is still pending</h2>
+  <div class="grid g2">
+    <div class="card"><h3 style="margin:0 0 6px;font-size:16px"><span class="chip built">built</span> and tested</h3><ul id="builtList" style="margin:0;padding-left:20px"></ul></div>
+    <div class="card"><h3 style="margin:0 0 6px;font-size:16px"><span class="chip planned">planned</span> in rough priority order</h3><ol id="pendingList" style="margin:0;padding-left:20px"></ol></div>
+  </div>
+  <div class="note">What has actually been checked: automated tests (including held-out sentence sets), one live conversation at realistic pacing, one live five-step thought chain, one live memory distillation. Not yet checked: multi-day behaviour, a large evaluation set, the web UI end to end. "Near-human pattern" is a goal to be demonstrated by evaluation, not a claim. The full list is in <code>docs/ROADMAP_HUMAN_PATTERN.md</code>.</div>
+</section>
+
+<section id="inspire">
+  <h2>9. Inspirations, and how far each is validated</h2>
+  <p class="sub">The design borrows ideas from neuroscience and cognitive science. They guided choices; they do not certify the implementation. Validation is a slow roadmap item.</p>
+  <div class="card scroll"><table id="inspTable"></table></div>
+</section>
+<footer>Original page kept as <code>cognitive_architecture_visualizer_v1.html</code>. Source: <code>docs/visualizer/template.html</code>, <code>sim.cjs</code>, <code>scripts/build_visualizer.py</code>.</footer>
+</div>
+
+<script>/*__SIM_JS__*/</script>
+<script>
+const DATA = /*__DATA__*/null;
+(function(){
+'use strict';
+const D = DATA, S = AetherSim, $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COL = {alarm:'#ef4444',anger:'#f97316',friction:'#fb923c',pain:'#dc2626',sadness:'#6366f1',contrition:'#a855f7',sooth:'#22c55e',confusion:'#eab308',fatigue:'#94a3b8',equanimity:'#14b8a6',pride:'#3b82f6',curious:'#f59e0b',bonding:'#ec4899'};
+const fmt = (x,n=2) => Number(x).toFixed(n);
+$('built').textContent = D.built;
+$('parityNote').textContent = 'port verified identical to the Python on every scenario shown';
+
+/* ---------- generic SVG line chart ---------- */
+function lineChart(svg, xs, series, o){
+  const W=700,H=o.h||270,L=38,R=10,T=10,B=26, w=W-L-R, h=H-T-B;
+  const x0=o.xmin!==undefined?o.xmin:xs[0], x1=o.xmax!==undefined?o.xmax:xs[xs.length-1];
+  const y0=o.ymin||0, y1=o.ymax||1;
+  const X=v=>L+(v-x0)/(x1-x0||1)*w, Y=v=>T+h-(v-y0)/(y1-y0||1)*h;
+  let s='';
+  for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4,y=Y(v);s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${L-5}" y="${y+3}" text-anchor="end">${fmt(v,1)}</text>`}
+  const ticks=o.xticks||[0,.25,.5,.75,1].map(f=>x0+(x1-x0)*f);
+  ticks.forEach(t=>{s+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle">${o.xfmt?o.xfmt(t):Math.round(t)}</text>`});
+  (o.markers||[]).forEach(m=>{s+=`<line x1="${X(m)}" x2="${X(m)}" y1="${T}" y2="${T+h}" stroke="var(--warn)" stroke-dasharray="3 3" stroke-width="1"/>`});
+  (o.hlines||[]).forEach(hl=>{s+=`<line x1="${L}" x2="${W-R}" y1="${Y(hl.v)}" y2="${Y(hl.v)}" stroke="${hl.c}" stroke-dasharray="5 4" stroke-width="1.2"/><text x="${W-R-2}" y="${Y(hl.v)-3}" text-anchor="end">${hl.label}</text>`});
+  Object.keys(series).forEach(k=>{
+    const ys=series[k]; let p='';
+    for(let i=0;i<xs.length;i++){p+=(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(ys[i]).toFixed(1)}
+    s+=`<path d="${p}" fill="none" stroke="${(o.colors||COL)[k]||'#888'}" stroke-width="2" ${(o.dash||{})[k]?'stroke-dasharray="5 4"':''}/>`;
+  });
+  if(o.cursor!==undefined){s+=`<line x1="${X(o.cursor)}" x2="${X(o.cursor)}" y1="${T}" y2="${T+h}" stroke="var(--text)" stroke-width="1" opacity=".6"/>`}
+  svg.innerHTML=s;
+}
+
+/* ---------- 1. flow diagram ---------- */
+(function(){
+  const B=[ // x,y,w,h,label,sub,status
+   [10,20,150,56,'Percept','speech, thought, event','built'],
+   [200,20,150,56,'Embedder','EmbeddingGemma 2, GPU','built'],
+   [390,20,150,56,'Resonance','cosine gate, mass, mood','built'],
+   [580,20,150,56,'Validator','LLM: would you be reminded?','built'],
+   [770,20,150,56,'Memory tree','goal, action, lesson','built'],
+   [940,20,150,56,'Spreading activation','mid-thought association','planned'],
+   [200,130,170,56,'State-of-mind appraiser','15 states + nothing stirring','built'],
+   [410,130,150,56,'Chemistry','fade, clash, convert','built'],
+   [600,130,150,56,'Felt state','read off the hormones','built'],
+   [790,130,150,56,'Slow reappraisal','my fault or theirs?','planned'],
+   [200,240,170,56,'Forebrain LLM','speaks and thinks','built'],
+   [410,240,150,56,'Event stream','typed, logged','built'],
+   [600,240,170,56,'Memory writer','distil, quotes, sources','built'],
+   [800,240,150,56,'Subconscious helpers','tools by reflex','planned'],
+   [10,130,150,56,'Iris','overload narrows attention','built']];
+  let s='';
+  B.forEach(b=>{const c=b[6]==='built'?'var(--good)':'var(--warn)';
+    s+=`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="10" fill="var(--panel2)" stroke="${c}" stroke-width="1.6" ${b[6]==='planned'?'stroke-dasharray="6 4"':''}/><text x="${b[0]+b[2]/2}" y="${b[1]+23}" text-anchor="middle" style="fill:var(--text);font-size:13px;font-weight:600">${b[4]}</text><text x="${b[0]+b[2]/2}" y="${b[1]+41}" text-anchor="middle">${b[5]}</text>`});
+  const A=[[160,48,200,48],[350,48,390,48],[540,48,580,48],[730,48,770,48],[920,48,940,48],[465,76,300,130],[285,76,285,130],[370,158,410,158],[560,158,600,158],[750,158,790,158],[675,186,300,240],[285,186,285,240],[370,268,410,268],[560,268,600,268],[770,268,800,268],[600,268,600,268],[85,130,85,76]];
+  A.forEach(a=>{if(a[0]!==a[2]||a[1]!==a[3]) s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#ar)"/>`});
+  $('flowBoxes').innerHTML=s;
+})();
+
+/* ---------- 2. resonance ---------- */
+(function(){
+  $('floorVal').textContent=D.resonance.floor;
+  $('resCards').innerHTML=D.resonance.queries.map(q=>`<div class="card"><div style="font-weight:600;margin-bottom:6px">"${esc(q.query)}"</div>`+
+    q.scores.map(s=>`<div class="row"><div><div class="label" style="color:${s.passes?'var(--text)':'var(--muted)'}">${esc(s.memory)}</div><div class="bar gate"><i style="width:${Math.max(0,(s.cosine-0.4)/0.6*100)}%;background:${s.passes?'var(--good)':'var(--line)'}"></i><b style="left:${(D.resonance.floor-0.4)/0.6*100}%"></b></div></div><div style="text-align:right;color:${s.passes?'var(--good)':'var(--muted)'}">${fmt(s.cosine,3)}</div></div>`).join('')+
+    `<div class="sub" style="font-size:12px;margin:6px 0 0">${q.scores.some(s=>s.passes)?'Passes the gate: goes to the validator.':'Nothing passes the gate: nothing surfaces.'}</div></div>`).join('');
+})();
+
+/* ---------- 3. appraiser ---------- */
+(function(){
+  const a=D.appraiser;
+  $('appStats').innerHTML=[['Emotional sentences read correctly',a.heldout_emotional.correct+' / '+a.heldout_emotional.total],['Everyday sentences read as neutral',a.heldout_neutral.correct+' / '+a.heldout_neutral.total],['Examples per state (min)',a.examples_per_state.min],['Softmax temperature',a.temperature]].map(m=>`<div class="metric"><b>${m[1]}</b><span>${m[0]}</span></div>`).join('');
+  $('appCards').innerHTML=a.samples.map(r=>`<div class="card"><div style="font-weight:600;margin-bottom:6px">"${esc(r.text)}"</div>`+r.top.map((t,i)=>`<div class="row"><div><div class="label" style="color:${i?'var(--muted)':'var(--text)'}">${esc(t.state)}</div><div class="bar"><i style="width:${t.p*100}%;background:${i?'var(--line)':'var(--accent)'}"></i></div></div><div style="text-align:right">${Math.round(t.p*100)}%</div></div>`).join('')+'</div>').join('');
+})();
+
+/* ---------- 4. chemistry ---------- */
+(function(){
+  const sel=$('chemSel'), names=Object.keys(D.chem_scenarios);
+  names.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=D.chem_scenarios[n].title;sel.appendChild(o)});
+  let cur=names[0], hidden={}, playing=null;
+  function active(sc){const tr=sc.python;return D.channels.filter(c=>Math.max(...tr.series[c].map(v=>Math.abs(v-D.baseline[c])))>0.04)}
+  function draw(){
+    const sc=D.chem_scenarios[cur], tr=sc.python, chans=active(sc), idx=+$('chemT').value, t=tr.t[Math.min(idx,tr.t.length-1)];
+    $('chemTLabel').textContent=Math.round(t)+' s';
+    const ser={};chans.filter(c=>!hidden[c]).forEach(c=>ser[c]=tr.series[c]);
+    lineChart($('chemChart'),tr.t,ser,{cursor:t,markers:sc.events.map(e=>e.t),xfmt:v=>Math.round(v)+'s'});
+    $('chemLegend').innerHTML=chans.map(c=>`<label><input type="checkbox" data-c="${c}" ${hidden[c]?'':'checked'}><i style="background:${COL[c]}"></i>${c} <b>${fmt(tr.series[c][Math.min(idx,tr.t.length-1)])}</b></label>`).join('');
+    $('chemLegend').querySelectorAll('input').forEach(i=>i.onchange=()=>{hidden[i.dataset.c]=!i.checked;draw()});
+  }
+  function load(n){cur=n;const sc=D.chem_scenarios[n];$('chemT').max=sc.python.t.length-1;$('chemT').value=0;$('chemDesc').textContent=sc.description;
+    $('chemEvents').innerHTML='Events: '+sc.events.slice(0,6).map(e=>`t=${e.t}s ${e.op==='cue'?'cue <b>'+e.cue+'</b>':'inject '+Object.keys(e.charge).join(', ')}`).join(' &middot; ')+(sc.events.length>6?` &middot; ...(${sc.events.length} in total)`:'');
+    draw()}
+  sel.onchange=()=>load(sel.value);$('chemT').oninput=draw;
+  $('chemPlay').onclick=()=>{if(playing){clearInterval(playing);playing=null;$('chemPlay').textContent='Play';return}
+    if(+$('chemT').value>=+$('chemT').max)$('chemT').value=0;$('chemPlay').textContent='Pause';
+    playing=setInterval(()=>{const r=$('chemT');if(+r.value>=+r.max){clearInterval(playing);playing=null;$('chemPlay').textContent='Play';return}r.value=+r.value+Math.max(1,Math.round(r.max/150));draw()},60)};
+  load(cur);
+
+  // tables
+  const cfg=D.config.chemistry;
+  $('tauTable').innerHTML='<tr><th>Channel</th><th>Resting</th><th>Fades with time constant</th></tr>'+Object.keys(cfg.tau_s).map(c=>`<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${COL[c]};margin-right:6px"></i>${c}</td><td>${D.baseline[c]}</td><td>${cfg.tau_s[c]>=3600?(cfg.tau_s[c]/3600)+' h':cfg.tau_s[c]>=120?(cfg.tau_s[c]/60)+' min':cfg.tau_s[c]+' s'}</td></tr>`).join('');
+  const word=v=>v>=0.8?'strong':v>=0.5?'medium':'weak';
+  $('inhTable').innerHTML='<tr><th>Is pushed down</th><th>by</th><th>strength</th></tr>'+cfg.inhibitions.map(r=>`<tr><td>${r.suppressed}</td><td>${r.suppressor}</td><td>${word(r.strength)}</td></tr>`).join('');
+  $('trTable').innerHTML='<tr><th>Cue</th><th>Part of</th><th>becomes</th><th>fraction</th></tr>'+cfg.transformations.map(r=>`<tr><td><b>${r.cue}</b></td><td>${r.source}</td><td>${r.target}</td><td>${Math.round(r.fraction*100)}%</td></tr>`).join('');
+
+  // live panel
+  let live, now, hist;
+  function reset(){live=S.makeChemistry(cfg,D.baseline,0);now=0;hist=[];lastMsg=''}
+  let lastMsg='';
+  reset();
+  const lb=$('liveBars');
+  lb.innerHTML=D.channels.map(c=>`<div class="row"><div><div class="label">${c}</div><div class="bar"><i id="lb_${c}" style="width:0;background:${COL[c]}"></i></div></div><div id="lv_${c}" style="text-align:right">0</div></div>`).join('');
+  function paint(){D.channels.forEach(c=>{$('lb_'+c).style.width=(live.c[c]*100)+'%';$('lv_'+c).textContent=fmt(live.c[c])});$('liveClock').textContent='simulated time '+Math.round(now)+' s';$('liveInfo').textContent=lastMsg}
+  setInterval(()=>{now+=1;S.step(live,now);paint()},100);
+  const act={
+    shock:()=>{S.addCharge(live,{alarm:.95,friction:.6,pain:.45},1,now);lastMsg='Shock injected (alarm, friction, pain).'},
+    reassure:()=>{const m=S.applyCue(live,'SAFE',now);S.addCharge(live,{sooth:.9,equanimity:.85,bonding:.65},.6,now);lastMsg='SAFE cue: '+(m.join(', ')||'nothing to convert')+', then sooth added.'},
+    solved:()=>{const m=S.applyCue(live,'RESOLVED',now).concat(S.applyCue(live,'INSIGHT',now));lastMsg='RESOLVED and INSIGHT cues: '+(m.join(', ')||'nothing to convert');S.addCharge(live,{pride:.9},.4,now)},
+    mistake:()=>{S.addCharge(live,{anger:.7},1,now);const m=S.applyCue(live,'OWN_ERROR',now);lastMsg='Anger, then OWN_ERROR cue: '+m.join(', ')},
+    flood:()=>{const before=live.c.alarm;for(let i=0;i<30;i++)S.addCharge(live,{alarm:.5,anger:.5},1,now);lastMsg='30 injections at once: alarm only rose by '+fmt(live.c.alarm-before)+' because of the per-second budget ('+cfg.injection_budget_per_s+').'},
+    reset:()=>{reset()}};
+  document.querySelectorAll('[data-live]').forEach(b=>b.onclick=()=>{act[b.dataset.live]();paint()});
+  paint();
+})();
+
+/* ---------- 5. iris ---------- */
+(function(){
+  const sc=D.iris_scenarios.storm_then_calm, tr=sc.python, cfg=D.config.iris;
+  $('irisDesc').textContent=sc.description; $('refr').textContent=cfg.refractory_s;
+  const range=$('irisT'); range.max=tr.t.length-1;
+  function draw(){
+    const i=+range.value, t=tr.t[i];
+    $('irisTLabel').textContent=t+' s';
+    lineChart($('irisChart'),tr.t,{overload:tr.overload,aperture:tr.tau.map(v=>(v-cfg.tau_open)/(cfg.tau_locked-cfg.tau_open))},{h:220,cursor:t,xfmt:v=>Math.round(v)+'s',colors:{overload:'#f87171',aperture:'#7dd3fc'},
+      hlines:[{v:cfg.ramp_lo,c:'#fbbf24',label:'starts closing'},{v:cfg.ramp_hi,c:'#f87171',label:'fully closed'}]});
+    const tau=tr.tau[i], r=50-(tau-cfg.tau_open)/(cfg.tau_locked-cfg.tau_open)*38;
+    $('irisAperture').innerHTML=`<circle cx="110" cy="80" r="62" fill="var(--panel2)" stroke="var(--line)" stroke-width="2"/><circle cx="110" cy="80" r="${r}" fill="${tr.locked[i]?'#7dd3fc':'#34d399'}" opacity=".85"/><text x="110" y="155" text-anchor="middle" style="font-size:11px">${tr.locked[i]?'focused on the thought at hand':'open: wide association'}</text>`;
+    $('irisMetrics').innerHTML=[['overload',fmt(tr.overload[i])],['gate tau',fmt(tau)],['memory emotion gain',Math.round(tr.gain_scale[i]*100)+'%'],['memories allowed',tr.top_k[i]]].map(m=>`<div class="metric"><b>${m[1]}</b><span>${m[0]}</span></div>`).join('');
+  }
+  range.oninput=draw; draw();
+  let p=null;$('irisPlay').onclick=()=>{if(p){clearInterval(p);p=null;$('irisPlay').textContent='Play';return}
+    if(+range.value>=+range.max)range.value=0;$('irisPlay').textContent='Pause';
+    p=setInterval(()=>{if(+range.value>=+range.max){clearInterval(p);p=null;$('irisPlay').textContent='Play';return}range.value=+range.value+1;draw()},90)};
+})();
+
+/* ---------- 6. memory ---------- */
+(function(){
+  const t=D.tree_example;
+  $('treeEx').innerHTML=`<div><b>Goal:</b> ${esc(t.goal)}</div><div class="sub" style="margin:4px 0"><b>Lesson:</b> ${esc(t.lesson)}</div>
+   <ul class="tree">${t.actions.map(a=>`<li><span class="${a.status==='FAILURE'?'fail':'ok'}">[${a.status}]</span> ${esc(a.action)}<br><span class="sub">outcome: ${esc(a.outcome)}<br>lesson: ${esc(a.lesson)}</span></li>`).join('')}</ul>
+   <div class="sub" style="font-size:12.5px">Verbatim quotes (verified present in the source): ${t.quotes.map(q=>'<code>'+esc(q)+'</code>').join(' ')}<br>Distilled from event ids: ${t.source_ref.join(', ')}</div>`;
+  const dc=D.decay, xs=dc.hours.map((_,i)=>i), lab=['now','1 h','6 h','1 day','3 days','1 week','1 month','3 months','1 year','5 years'];
+  const colors={light:'#94a3b8',medium:'#f59e0b',heavy:'#6366f1'}, ser={}, dash={};
+  Object.keys(dc.series).forEach(k=>ser[k]=dc.series[k].charge);
+  lineChart($('decayChart'),xs,ser,{h:250,colors:colors,xticks:xs,xfmt:v=>lab[v],hlines:[{v:dc.floor_fraction,c:'#f87171',label:'floor'}]});
+  $('decayLegend').innerHTML=Object.keys(dc.series).map(k=>`<label><i style="background:${colors[k]}"></i>${esc(dc.labels[k])}</label>`).join('');
+  $('floorFrac').textContent=Math.round(dc.floor_fraction*100)+'% of the original charge';
+})();
+
+/* ---------- 7. events ---------- */
+$('evPre').textContent=D.events_sample;
+
+/* ---------- 8. status ---------- */
+$('builtList').innerHTML=['Involuntary recall by embedding resonance, validated before any emotion is injected','Memory tree with dead ends, anti-cloning, strengthening on recall, slow deterioration','Memory writer: distillation, verified quotes, provenance, retry, background chains','State-of-mind appraiser with a neutral prototype, impulses, conversion cues','Chemistry: fading, mutual suppression, transformation, fatigue, injection budget','Iris and loop guard','Typed event stream, persistent log, API endpoint','Heartbeat thought chains and chat running on all of the above'].map(x=>`<li>${x}</li>`).join('');
+$('pendingList').innerHTML=['Associative expansion while thinking (bursts, spreading activation, reminiscing)','Slow language-model reappraisal (my fault vs their fault) and its cues','Prospective memory, persistent goals, metacognition','Sleep-style consolidation and a semantic layer about Master','Mood and temperament layers (deferred by Master)','Subconscious helpers (deferred by Master)','Replace the old reflex endpoint and fix the turn arbiter','A large evaluation set and multi-day soak runs','Cloud profile (after local works)'].map(x=>`<li>${x}</li>`).join('');
+
+/* ---------- 9. inspirations ---------- */
+const INSP=[
+ ['Working-memory gating (O\'Reilly &amp; Frank, 2006)','Cosine gate in resonance; the iris raises it','A loose analogy: no basal-ganglia model','Heuristic, not validated'],
+ ['Complementary learning systems (McClelland et al., 1995)','Short-lived active buffer plus a durable memory tree','Loose analogy','Heuristic, not validated'],
+ ['Long-term potentiation (Bliss &amp; Lomo, 1973)','A revisited goal is strengthened, not cloned','Mechanism-level analogy only','Behaviour tested; biology not claimed'],
+ ['Somatic markers (Damasio, 1994)','Memories carry an emotional charge that returns when they surface','Loose analogy','Behaviour tested; not validated against human data'],
+ ['Lateral inhibition (Hartline &amp; Ratliff, 1957)','Conflicting emotions suppress each other','Rule table with hand-set strengths','Strengths are guesses, to be tuned'],
+ ['Attentional zoom lens (Eriksen &amp; St. James, 1986)','The iris narrows under overload','Functional analogy','Behaviour tested; not validated'],
+ ['Reward prediction and incentive salience (Schultz; Berridge)','Momentum that drains as thoughts repeat','Similarity-based, not dopamine kinetics','Heuristic, not validated'],
+ ['Fading affect and reconsolidation (psychology of memory)','Charge deteriorates slowly, never to zero; recall rewrites it','Parameter values are guesses','Behaviour tested; parameters not fit to data']];
+$('inspTable').innerHTML='<tr><th>Inspiration</th><th>Implemented as</th><th>How close</th><th>Validation</th></tr>'+INSP.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+})();
+</script>
+</body>
+</html>

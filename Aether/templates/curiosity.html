@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curiosity Tree — Aether</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('aetherTheme')||'midnight'}catch(e){document.documentElement.dataset.theme='midnight'}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+:root {
+  --bg: #080b11; --surface: #0f1420; --surface-2: #161e30; --border: #1e293b; --border-bright: #334155;
+  --text: #f8fafc; --text-med: #94a3b8; --text-dim: #64748b;
+  --spark: #94a3b8; --open: #3b82f6; --done: #10b981; --parked: #f43f5e; --waiting: #f59e0b; --dormant: #6b7fa8; --dropped: #475569;
+  --deep: #06b6d4; --circular: #f59e0b; --impasse: #f43f5e; --resolved: #10b981;
+  --curious: #22d3ee; --pride: #facc15; --friction: #fb7185; --confusion: #a78bfa; --feel-other: #94a3b8;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 12px 20px;
+  border-bottom: 1px solid var(--border); background: var(--surface); }
+h1 { margin: 0; font-size: 16px; font-weight: 600; }
+h1 a { color: var(--text-med); text-decoration: none; font-weight: 400; margin-right: 8px; }
+.now { display: flex; gap: 18px; flex-wrap: wrap; color: var(--text-med); font-size: 13px; }
+.now b { color: var(--text); font-weight: 500; }
+.now .pulse { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--deep);
+  margin-right: 6px; animation: pulse 1.6s infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+.controls { margin-left: auto; display: flex; gap: 14px; align-items: center; color: var(--text-med); font-size: 13px; }
+.controls label { cursor: pointer; user-select: none; }
+.controls button, .controls select { background: var(--surface-2); color: var(--text); border: 1px solid var(--border-bright);
+  border-radius: 6px; padding: 4px 10px; cursor: pointer; font: inherit; }
+.seg { display: inline-flex; }
+.seg button { border-radius: 0; }
+.seg button:first-child { border-radius: 6px 0 0 6px; }
+.seg button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+.seg button.on { background: var(--border-bright); }
+.node .live { fill: none; stroke: var(--text); stroke-width: 1.5; animation: live 1.6s ease-out infinite; }
+@keyframes live { 0% { r: 8; opacity: .9; } 100% { r: 20; opacity: 0; } }
+.node.fresh .halo { stroke: var(--text); stroke-width: 2.5; filter: drop-shadow(0 0 6px var(--text)); }
+.node .feel { fill: none; }
+.node.fold text { fill: var(--text-dim); font-style: italic; }
+main { display: grid; grid-template-columns: 1fr 380px; height: calc(100% - 57px); }
+#canvas { position: relative; overflow: hidden; }
+svg { width: 100%; height: 100%; display: block; cursor: grab; }
+.legend { position: absolute; left: 16px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px 14px;
+  font-size: 12px; color: var(--text-med); background: rgba(15,20,32,.9); padding: 8px 12px;
+  border: 1px solid var(--border); border-radius: 8px; max-width: calc(100% - 32px); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+aside { border-left: 1px solid var(--border); background: var(--surface); overflow-y: auto; padding: 0;
+  display: flex; flex-direction: column; }
+#detail { padding: 18px; }
+#thinking { position: sticky; top: 0; z-index: 3; background: var(--surface); flex: none;
+  border-bottom: 1px solid var(--border); padding: 14px 18px; min-height: 56px; }
+#thinking .tn-head { display: flex; align-items: center; gap: 8px; font-size: 11.5px; text-transform: uppercase;
+  letter-spacing: .06em; color: var(--text-dim); }
+#thinking .tn-head .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--deep); flex: none;
+  animation: pulse 1.6s infinite; }
+#thinking.rest .tn-head .pulse { background: var(--text-dim); animation: none; }
+#thinking .tn-topic { margin: 8px 0 2px; font-size: 13.5px; line-height: 1.4; color: var(--text); }
+#thinking .tn-sub { font-size: 12px; color: var(--text-med); margin-top: 6px; }
+#thinking .tn-steps { margin: 10px 0 0; padding: 0; list-style: none; }
+#thinking .tn-steps li { border-left: 2px solid var(--border-bright); padding: 2px 0 8px 10px; }
+#thinking .tn-steps li.latest { border-left-color: var(--text); }
+#thinking .tn-out { font-size: 11px; font-weight: 600; letter-spacing: .03em; }
+#thinking .tn-when { font-size: 11px; color: var(--text-dim); margin-left: 6px; }
+#thinking .tn-thought { font-size: 12.5px; color: var(--text-med); margin-top: 2px; white-space: pre-wrap; }
+#thinking .tn-goto { font-size: 11px; color: var(--open); cursor: pointer; margin-top: 4px; display: inline-block; }
+#thinking .tn-goto:hover { text-decoration: underline; }
+aside .hint { color: var(--text-dim); }
+aside h2 { font-size: 15px; margin: 0 0 6px; line-height: 1.4; }
+aside .kind { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); }
+aside .meta { color: var(--text-med); font-size: 12px; margin: 8px 0 12px; }
+aside p { margin: 6px 0; }
+aside .lesson { border-left: 2px solid var(--done); padding-left: 10px; color: var(--text-med); }
+.step { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin: 8px 0; background: var(--surface-2); }
+.step .tag { font-size: 11px; font-weight: 600; letter-spacing: .04em; }
+.step .txt { margin-top: 4px; color: var(--text); white-space: pre-wrap; font-size: 13px; }
+aside h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); margin: 18px 0 6px; }
+.line { margin: 0; padding: 0; list-style: none; counter-reset: line; }
+.line > li { counter-increment: line; border-left: 2px solid var(--border-bright); padding: 0 0 6px 12px; position: relative; }
+.line > li::before { content: counter(line); position: absolute; left: -11px; top: 1px; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--surface); border: 1px solid var(--border-bright); color: var(--text-med);
+  font-size: 10px; display: grid; place-items: center; }
+.line > li.here::before { border-color: var(--text); color: var(--text); }
+.line summary { cursor: pointer; padding: 1px 0 3px 8px; font-size: 13px; line-height: 1.4; }
+.line summary .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.line summary .end { font-size: 11px; color: var(--text-dim); }
+.line .goto { font-size: 11px; color: var(--open); cursor: pointer; margin-left: 6px; }
+.try { border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin: 6px 0 6px 8px; background: var(--surface-2); font-size: 12.5px; }
+.try .how { font-size: 11px; font-weight: 600; letter-spacing: .03em; }
+.try .arg { color: var(--text-med); margin-top: 2px; }
+.try .note { margin-top: 4px; }
+.outcome { margin: 6px 0 6px 8px; font-size: 12.5px; }
+.kids a { display: block; color: var(--text); cursor: pointer; margin: 4px 0; font-size: 13px; }
+.kids a:hover, .line .goto:hover { text-decoration: underline; }
+.node text { fill: var(--text); font-size: 12.5px; pointer-events: none; }
+.node .sub { fill: var(--text-dim); font-size: 11px; }
+.node { cursor: pointer; }
+.node.selected .halo { stroke: var(--text); stroke-width: 2; }
+.link { fill: none; stroke: var(--border-bright); stroke-width: 1.4; }
+.empty[hidden] { display: none; }
+.empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-dim); text-align: center; padding: 20px; }
+#treeControls { display: contents; }
+#brief { display: none; }
+body.brief main { grid-template-columns: 1fr; }
+body.brief #canvas, body.brief aside, body.brief #treeControls, body.brief .now { display: none; }
+body.brief #brief { display: block; overflow-y: auto; padding: 48px 24px; }
+#brief .b-card { max-width: 620px; margin: 0 auto; }
+#brief .b-state { display: flex; align-items: center; gap: 10px; font-size: 12px; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--text-dim); }
+#brief .b-state .pulse { width: 10px; height: 10px; border-radius: 50%; background: var(--deep); flex: none;
+  animation: pulse 1.6s infinite; }
+#brief.rest .b-state .pulse { background: var(--text-dim); animation: none; }
+#brief .b-how { font-size: 26px; font-weight: 600; line-height: 1.25; margin: 16px 0 8px; }
+#brief .b-topic { font-size: 16px; color: var(--text-med); line-height: 1.5; }
+#brief .b-line { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
+  font-size: 14px; color: var(--text-med); line-height: 1.5; }
+#brief .b-line b { color: var(--text); font-weight: 500; }
+@media (max-width: 860px) {
+  main { grid-template-columns: 1fr; grid-template-rows: 60% 40%; }
+  aside { border-left: 0; border-top: 1px solid var(--border); }
+}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/aether/static/css/aether_themes.css?v=1.2">
+<link rel="stylesheet" href="/aether/static/css/aether_pages.css?v=1.1">
+</head>
+<body class="page-curiosity">
+<header>
+  <h1><a href="/aether/">Aether</a> Curiosity</h1>
+  <div class="now" id="now"></div>
+  <div class="controls">
+    <span class="seg"><button id="modeBrief">In brief</button><button id="modeLive">Live</button><button id="modeAll">Everything</button></span>
+    <span id="treeControls">
+    <select id="window" title="In the live view: what she touched in this time, plus every open question">
+      <option value="3600">last hour</option><option value="21600">last 6 h</option>
+      <option value="86400">last day</option><option value="259200">last 3 days</option></select>
+    <label title="Keep the view on what she is working on as it grows"><input type="checkbox" id="follow"> follow her</label>
+    <label><input type="checkbox" id="showWandering"> wandering thoughts</label>
+    <label><input type="checkbox" id="showChains" checked> trains of thought</label>
+    <button id="fit">Fit</button>
+    </span>
+  </div>
+  <nav class="pages-nav" aria-label="Her pages"><a href="/aether/asks">For you</a><a href="/aether/mind">Inner life</a><a href="/aether/curiosity" aria-current="page">Curiosity</a></nav>
+</header>
+<main>
+  <section id="brief"></section>
+  <div id="canvas">
+    <svg id="svg"><g id="viewport"><g id="links"></g><g id="nodes"></g></g></svg>
+    <div class="legend">
+      <span><i style="background:var(--spark)"></i>what set it off</span>
+      <span><i style="background:var(--open)"></i>open question</span>
+      <span><i style="background:var(--dormant)"></i>resting question</span>
+      <span><i style="background:var(--waiting)"></i>waiting on a helper</span>
+      <span><i style="background:var(--done)"></i>finding</span>
+      <span><i style="background:var(--parked)"></i>no answer</span>
+      <span>thought steps: <i style="background:var(--deep)"></i>deepened <i style="background:var(--circular)"></i>circled
+        <i style="background:var(--impasse)"></i>stuck <i style="background:var(--resolved)"></i>concluded</span>
+      <span>feeling she keeps of it (ring): <i style="border:2px solid var(--curious)"></i>curious
+        <i style="border:2px solid var(--pride)"></i>proud <i style="border:2px solid var(--friction)"></i>frustrated
+        <i style="border:2px solid var(--confusion)"></i>confused</span>
+      <span>faded = a worn-out line · pulsing = what she is on now · glowing = new while you watch</span>
+    </div>
+    <div class="empty" id="empty" hidden>Nothing explored yet. Her questions appear here once the explorer has read something.</div>
+  </div>
+  <aside>
+    <section id="thinking"></section>
+    <div id="detail"><p class="hint">Click a node to see what she read, thought and concluded.
+      The tree refreshes on its own while she explores.</p></div>
+  </aside>
+</main>
+<script>
+const API = "api/aether/curiosity-tree?chains=60";
+const STEP_COLOR = { DEEPENING_INSIGHT: "var(--deep)", CIRCULAR_REPETITION: "var(--circular)",
+                     ROADBLOCK_IMPASSE: "var(--impasse)", EXECUTIVE_RESOLUTION: "var(--resolved)" };
+const STEP_NAME = { DEEPENING_INSIGHT: "deepened", CIRCULAR_REPETITION: "went in circles",
+                    ROADBLOCK_IMPASSE: "got stuck", EXECUTIVE_RESOLUTION: "concluded" };
+const STATUS_COLOR = { open: "var(--open)", done: "var(--done)", parked: "var(--parked)",
+                       waiting: "var(--waiting)", dormant: "var(--dormant)", dropped: "var(--dropped)" };
+const TYPE_NAME = { spark: "what set it off", question: "question", finding: "finding", dead_end: "no answer",
+                    waiting: "waiting on a helper", chain: "train of thought" };
+const METHOD_NAME = { search: "searched the web", own_code: "read my own code", feeds: "looked through my unread feeds",
+                      helper: "asked a helper" };
+const ROW = 46, COL = 330, SHOWN_READINGS = 3;
+
+let data = null, selected = null, firstDraw = true, placed = new Map();
+const pref = { get(k, d) { try { return localStorage.getItem("ctree." + k) ?? d; } catch (e) { return d; } },
+               set(k, v) { try { localStorage.setItem("ctree." + k, v); } catch (e) { /* private window */ } } };
+let mode = pref.get("mode", "brief"), windowS = +pref.get("window", "21600"), follow = pref.get("follow", "1") === "1";
+let expandedDays = new Set(), firstSeen = new Map(), lastLive = null, loads = 0, nodeById = new Map();
+const FEEL_COLOR = { curious: "var(--curious)", pride: "var(--pride)", friction: "var(--friction)", confusion: "var(--confusion)" };
+const FEEL_NAME = { curious: "curious", pride: "proud", friction: "frustrated", confusion: "confused" };
+const svg = d3.select("#svg"), viewport = d3.select("#viewport");
+const zoom = d3.zoom().scaleExtent([0.2, 2.5]).on("zoom", e => viewport.attr("transform", e.transform));
+svg.call(zoom).on("dblclick.zoom", null);
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cut = (s, n) => (s = String(s ?? "")).length > n ? s.slice(0, n - 1) + "…" : s;
+function ago(ts) {
+  if (!ts) return "";
+  const s = Date.now() / 1000 - ts;
+  if (s < 90) return "just now";
+  if (s < 3600) return Math.round(s / 60) + " min ago";
+  if (s < 86400) return Math.round(s / 3600) + " h ago";
+  return Math.round(s / 86400) + " d ago";
+}
+function colorOf(n) {
+  if (n.type === "spark") return "var(--spark)";
+  if (n.type === "question") return STATUS_COLOR[n.status] || "var(--open)";
+  if (n.type === "finding") return "var(--done)";
+  if (n.type === "dead_end") return "var(--parked)";
+  if (n.type === "waiting") return "var(--waiting)";
+  return STEP_COLOR[n.ended] || "var(--deep)";
+}
+
+function visibleNodes() {
+  const showW = document.getElementById("showWandering").checked;
+  const showC = document.getElementById("showChains").checked;
+  const nodes = data.nodes.filter(n => (showC || n.type !== "chain")
+    && (showW || (n.id !== "wandering" && n.parent !== "wandering")));
+  return mode === "live" ? liveNodes(nodes) : nodes;
+}
+
+// What she is on now: the train of thought running, and the question the explorer last worked on (if recent).
+function liveIds() {
+  const now = (data && data.now) || {}, ids = new Set();
+  if (now.thinking_about) ids.add(now.thinking_about.chain_id);
+  const ex = now.explorer_last;
+  if (ex && ex.goal_id && Date.now() / 1000 - ex.at < 900) ids.add(ex.goal_id);
+  return ids;
+}
+
+const dayOf = ts => new Date((ts || 0) * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+
+// The live view: what she is on now, every open question, and whatever she touched in the window, each with the line
+// it grew from. The quiet rest folds into one node a day, which opens on a click.
+function liveNodes(nodes) {
+  const byId = new Map(nodes.map(n => [n.id, n])), kids = new Map();
+  nodes.forEach(n => { if (n.parent) (kids.get(n.parent) || kids.set(n.parent, []).get(n.parent)).push(n); });
+  const cutoff = Date.now() / 1000 - windowS, keep = new Set();
+  const up = id => { for (let c = byId.get(id); c && !keep.has(c.id); c = byId.get(c.parent)) keep.add(c.id); };
+  const all = id => { keep.add(id); (kids.get(id) || []).forEach(k => all(k.id)); };
+  liveIds().forEach(up);
+  // A question's last real activity: tried or settled (or, if still open, asked). Not `touched`, which bookkeeping
+  // also moves, and not the asking of a follow-up that went straight to rest: each settled question raises two, and
+  // with too many open the newest wait unworked.
+  const settled = new Map(nodes.filter(n => ["finding", "dead_end", "waiting"].includes(n.type)).map(n => [n.parent, n.at || 0]));
+  const active = q => Math.max(q.status === "open" ? q.at || 0 : 0, settled.get(q.id) || 0,
+                               ...(q.tries || []).map(t => t.at || 0));
+  nodes.forEach(n => {
+    const t = n.type === "question" ? active(n) : (n.at || 0);
+    if (n.type === "question" && (n.status === "open" || n.status === "waiting")) up(n.id);
+    else if (n.type !== "spark" && t >= cutoff) up(n.id);
+  });
+  nodes.forEach(n => {                                  // a kept question shows how it ended
+    if (["finding", "dead_end", "waiting"].includes(n.type) && keep.has(n.parent)) keep.add(n.id);
+  });
+  // A single reading: something she read, the one question it raised and how that ended, with nothing followed up,
+  // still open or live. Those fold too, but for the newest few; lines she followed stand out.
+  const live = liveIds(), questionsUnder = id => (kids.get(id) || []).filter(k => k.type === "question" && keep.has(k.id));
+  const single = s => {
+    const qs = questionsUnder(s.id);
+    return qs.length === 1 && !questionsUnder(qs[0].id).length && qs[0].status !== "open" && !live.has(qs[0].id);
+  };
+  const readings = nodes.filter(n => !n.parent && keep.has(n.id) && n.type === "spark" && single(n))
+    .sort((a, b) => (b.at || 0) - (a.at || 0)).slice(SHOWN_READINGS);
+  const folds = new Map();
+  const fold = (n, kind) => {
+    const day = dayOf(n.at), key = kind + day;
+    if (expandedDays.has(key)) return all(n.id);
+    readings.includes(n) && removeAll(n.id);
+    const f = folds.get(key) || { id: "fold-" + key, parent: null, type: "fold", day: key, kind, date: day, count: 0, at: n.at };
+    f.count += 1; f.at = Math.min(f.at, n.at || f.at); folds.set(key, f);
+  };
+  const removeAll = id => { keep.delete(id); (kids.get(id) || []).forEach(k => removeAll(k.id)); };
+  readings.forEach(n => fold(n, "read"));
+  nodes.filter(n => !n.parent && !keep.has(n.id) && !readings.includes(n)).forEach(n => fold(n, "quiet"));
+  folds.forEach(f => f.label = f.kind === "read" ? `${f.count} other thing${f.count > 1 ? "s" : ""} she read on ${f.date}`
+                                                 : `${f.count} quiet line${f.count > 1 ? "s" : ""} from ${f.date}`);
+  return [...nodes.filter(n => keep.has(n.id)), ...folds.values()];
+}
+
+// How faded a node is: a question by its line's drive, what hangs under it by the same.
+function dimOf(n) {
+  const p = nodeById.get(n.parent), q = n.type === "question" ? n : p && p.type === "question" ? p : null;
+  return q && q.drive ? 0.3 + 0.7 * q.drive.drive : 1;
+}
+
+function feelingOf(f) {
+  const top = Object.entries(f || {}).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+  return top ? { name: top[0], value: Math.abs(top[1]) } : null;
+}
+
+const isFresh = id => { const t = firstSeen.get(id); return t > 0 && Date.now() - t < 90000; };
+
+function driveText(q) {
+  if (!q.drive) return "full drive";
+  const d = q.drive;
+  return d.drive < 0.3 ? `worn out · ${d.dead_ends} dead ends in a row · rests about ${d.back_in_h} h`
+                       : `drive ${d.drive.toFixed(2)}${d.dead_ends ? ` · ${d.dead_ends} dead end${d.dead_ends > 1 ? "s" : ""} in a row` : ""}`;
+}
+
+function draw() {
+  const nodes = visibleNodes();
+  document.getElementById("empty").hidden = nodes.length > 0;
+  if (!nodes.length) { d3.select("#nodes").selectAll("*").remove(); d3.select("#links").selectAll("*").remove(); return; }
+  const rows = [{ id: "__root", parent: null, type: "root" }, ...nodes.map(n => ({ ...n, parent: n.parent || "__root" }))];
+  const ids = new Set(rows.map(r => r.id));
+  rows.forEach(r => { if (r.parent && !ids.has(r.parent)) r.parent = "__root"; });
+  const root = d3.stratify().id(d => d.id).parentId(d => d.parent)(rows);
+  root.sort((a, b) => (a.data.at || 0) - (b.data.at || 0));
+  d3.tree().nodeSize([ROW, COL])(root);
+  const shown = root.descendants().filter(d => d.data.type !== "root");
+  placed = new Map(shown.map(d => [d.id, d]));
+
+  d3.select("#links").selectAll("path").data(root.links().filter(l => l.source.data.type !== "root"), l => l.target.id)
+    .join("path").attr("class", "link")
+    .attr("d", d3.linkHorizontal().x(d => d.y).y(d => d.x))
+    .attr("opacity", l => dimOf(l.target.data));
+  const live = liveIds();
+  const liveChainId = (data.now && data.now.thinking_about && data.now.thinking_about.chain_id) || null;
+
+  const g = d3.select("#nodes").selectAll("g.node").data(shown, d => d.id)
+    .join(enter => {
+      const e = enter.append("g").attr("class", "node");
+      e.append("rect").attr("x", -10).attr("y", -14).attr("width", COL - 40).attr("height", 34)
+        .attr("fill", "transparent");                       // the whole label is clickable, not just the dot
+      e.append("circle").attr("class", "live");
+      e.append("circle").attr("class", "feel");
+      e.append("circle").attr("class", "halo");
+      e.append("text").attr("class", "label").attr("x", 12).attr("dy", "0.32em");
+      e.append("text").attr("class", "sub").attr("x", 12).attr("y", 15);
+      e.append("g").attr("class", "dots");
+      return e;
+    })
+    .attr("transform", d => `translate(${d.y},${d.x})`)
+    .attr("opacity", d => dimOf(d.data))
+    .classed("selected", d => d.id === selected)
+    .classed("fold", d => d.data.type === "fold")
+    .classed("fresh", d => isFresh(d.id))
+    .on("click", (e, d) => d.data.type === "fold" ? (expandedDays.add(d.data.day), draw()) : select(d.id, false));
+
+  g.select("circle.live").attr("r", 8).attr("display", d => live.has(d.id) ? null : "none");
+  g.select("circle.feel").each(function (d) {
+    const f = ["finding", "dead_end"].includes(d.data.type) && feelingOf(d.data.feeling);
+    d3.select(this).attr("display", f ? null : "none");
+    if (f) d3.select(this).attr("r", 9).attr("stroke", FEEL_COLOR[f.name] || "var(--feel-other)")
+      .attr("stroke-width", 1.2 + Math.min(1, f.value) * 4).attr("stroke-dasharray", d.data.known ? "2 2" : null);
+  });
+  g.select("circle.halo")
+    .attr("r", d => d.data.type === "spark" || d.data.type === "fold" ? 6 : d.data.type === "question" ? 7 : 5)
+    .attr("fill", d => d.data.type === "fold" ? "var(--surface-2)" : colorOf(d.data))
+    .attr("stroke", d => d.data.type === "spark" ? "var(--bg)" : d.data.type === "fold" ? "var(--text-dim)" : null);
+  g.select("text.label").text(d => cut(d.data.label, d.data.type === "chain" ? 34 : 44))
+    .attr("fill", d => d.data.type === "spark" ? "var(--text-med)" : "var(--text)");
+  g.select("text.sub").text(d => d.data.type === "question" && d.data.drive && d.data.drive.drive < 0.3
+    ? cut(driveText(d.data), 48) : "");                  // worn out: how long it rests (the rest is in the panel)
+  g.select("g.dots").each(function (d) {
+    const steps = d.data.type === "chain" ? d.data.steps : [];
+    const lastIdx = steps.length - 1, isLiveChain = d.id === liveChainId;
+    d3.select(this).selectAll("circle").data(steps).join("circle")
+      .attr("cx", (s, i) => 14 + i * 11).attr("cy", 14).attr("r", 3.6)
+      .attr("fill", s => STEP_COLOR[s.judged] || "var(--text-dim)")
+      .attr("stroke", (s, i) => (isLiveChain && i === lastIdx) ? "var(--text)" : "none")
+      .attr("stroke-width", (s, i) => (isLiveChain && i === lastIdx) ? 1.6 : 0);
+  });
+  if (firstDraw && fit(false)) firstDraw = false;
+}
+
+// A page opened in the background has no size yet; fitting then gave a zero scale and the tree stayed invisible
+// until Fit was pressed. So the first fit waits until the canvas has a size.
+new ResizeObserver(() => { if (firstDraw && data && fit(false)) firstDraw = false; }).observe(svg.node());
+
+function fit(animate = true) {
+  const box = viewport.node().getBBox(), el = svg.node();
+  const w = el.clientWidth, h = el.clientHeight;
+  if (!box.width || !w || !h) return false;
+  const k = Math.min(1.3, 0.92 / Math.max(box.width / w, box.height / h));
+  const t = d3.zoomIdentity.translate(w / 2 - k * (box.x + box.width / 2), h / 2 - k * (box.y + box.height / 2)).scale(k);
+  (animate ? svg.transition().duration(400) : svg).call(zoom.transform, t);
+  return true;
+}
+
+// Select a node; from the side panel the tree also moves to it, at a readable size.
+function select(id, center) {
+  const n = data.nodes.find(x => x.id === id);
+  if (!n) return;
+  selected = id; draw(); showDetail(n);
+  const d = placed.get(id);
+  if (center && d) {
+    const el = svg.node(), k = Math.max(0.9, d3.zoomTransform(el).k);
+    svg.call(zoom.transform, d3.zoomIdentity.translate(el.clientWidth / 3 - k * d.y, el.clientHeight / 2 - k * d.x).scale(k));
+  }
+}
+
+// The questions from the top of this line of curiosity down to n (or to the question an outcome or train hangs under).
+function lineTo(n) {
+  const byId = new Map(data.nodes.map(x => [x.id, x]));
+  const line = [];
+  for (let cur = n; cur; cur = byId.get(cur.parent)) if (cur.type === "question") line.unshift(cur);
+  return line;
+}
+
+function triesHtml(q) {
+  return (q.tries || []).map(t => {
+    const res = t.answered === null || t.answered === undefined ? ["waiting", "var(--waiting)"]
+              : t.answered ? ["answered", "var(--done)"] : ["no answer", "var(--parked)"];
+    return `<div class="try"><span class="how" style="color:${res[1]}">${esc(METHOD_NAME[t.method] || t.method)} · ${res[0]}</span>
+      <span class="meta"> · ${esc(ago(t.at))}</span>
+      ${t.arg ? `<div class="arg">${esc(t.arg)}</div>` : ""}${t.note ? `<div class="note">${esc(t.note)}</div>` : ""}</div>`;
+  }).join("");
+}
+
+function lineHtml(n) {
+  const line = lineTo(n);
+  if (!line.length) return "";
+  const outcome = q => data.nodes.find(x => x.id === "outcome-" + q.id);
+  const items = line.map((q, i) => {
+    const last = i === line.length - 1, o = outcome(q);
+    const end = o ? (o.type === "finding" ? "finding" : o.type === "dead_end" ? "no answer" : "waiting on a helper")
+                  : q.status;
+    const body = triesHtml(q) + (o ? `<div class="outcome"><b style="color:${colorOf(o)}">${esc(TYPE_NAME[o.type])}:</b>
+      ${esc(o.label)}${o.detail ? `<div class="lesson">${esc(o.detail)}</div>` : ""}</div>` : "");
+    return `<li class="${last ? "here" : ""}"><details${last ? " open" : ""}><summary>
+      <span class="dot" style="background:${colorOf(q)}"></span>${esc(q.label)}
+      <span class="end">· ${esc(end)}${q.tries && q.tries.length ? ` · ${q.tries.length} tr${q.tries.length > 1 ? "ies" : "y"}` : ""}</span>
+      ${last ? "" : `<span class="goto" data-goto="${esc(q.id)}">show</span>`}</summary>
+      ${body || `<div class="outcome meta">no tries recorded</div>`}</details></li>`;
+  });
+  const top = data.nodes.find(x => x.id === line[0].parent);
+  return `<h3>The line to here · ${line.length} question${line.length > 1 ? "s" : ""}</h3>
+    ${top && top.type === "spark" ? `<p class="meta">set off by: ${esc(top.label)}</p>` : ""}
+    <ol class="line">${items.join("")}</ol>`;
+}
+
+function showDetail(n) {
+  const el = document.getElementById("detail");
+  let html = `<div class="kind">${esc(TYPE_NAME[n.type] || n.type)}${n.status ? " · " + esc(n.status) : ""}</div>
+              <h2>${esc(n.label)}</h2>`;
+  const meta = [];
+  if (n.at) meta.push(new Date(n.at * 1000).toLocaleString() + " (" + ago(n.at) + ")");
+  if (n.type === "question") {
+    if (n.why) meta.push("from: " + n.why);
+    meta.push("priority " + (+n.priority).toFixed(2) + (n.attempts ? ` · ${n.attempts} tries` : ""));
+    meta.push("its line of thought: " + driveText(n));
+    if (n.aspiration) meta.push("for: " + n.aspiration);
+    if (n.touched) meta.push("last touched " + ago(n.touched));
+  }
+  const f = feelingOf(n.feeling);
+  if (f) meta.push("the feeling she keeps of it: " + Object.entries(n.feeling).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+    .map(([k, v]) => `${FEEL_NAME[k] || k} ${(+v).toFixed(2)}`).join(", ") + (n.known ? " (she already knew this)" : ""));
+  if (n.task_id) meta.push("helper task " + n.task_id);
+  if (n.theme) meta.push(n.theme.toLowerCase().replace(/_/g, " "));
+  html += `<div class="meta">${meta.map(esc).join("<br>")}</div>`;
+  if (n.detail) html += `<p class="${n.type === "finding" || n.type === "dead_end" ? "lesson" : ""}">${esc(n.detail)}</p>`;
+  const revised = (data.links || []).filter(l => l.from === n.id || ("outcome-" + l.from) === n.id);
+  revised.forEach(l => { html += `<p class="lesson">Revised an older memory: ${esc(l.memory)}</p>`; });
+  if (n.type === "chain") {
+    n.steps.forEach(s => {
+      html += `<div class="step"><span class="tag" style="color:${STEP_COLOR[s.judged] || "var(--text-dim)"}">
+        Step ${esc(s.step)} · ${esc(STEP_NAME[s.judged] || "not judged")}</span>
+        <span class="meta"> · momentum ${(+s.momentum || 0).toFixed(2)}</span>
+        <div class="txt">${esc(s.thought)}</div></div>`;
+    });
+  }
+  html += lineHtml(n);
+  const kids = data.nodes.filter(c => c.parent === n.id);
+  const follow = kids.filter(c => c.type === "question");
+  if (follow.length) {
+    html += `<h3>Follow-ups from here · ${follow.length}</h3><div class="kids">` + follow.map(c =>
+      `<a data-goto="${esc(c.id)}"><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:${colorOf(c)}"></span>${esc(c.label)}</a>`).join("") + "</div>";
+  } else if (kids.length) html += `<p class="meta">${kids.length} branch${kids.length > 1 ? "es" : ""} from here</p>`;
+  el.innerHTML = html;
+  el.querySelectorAll("[data-goto]").forEach(a => a.onclick = e => { e.preventDefault(); select(a.dataset.goto, true); });
+}
+
+function showNow() {
+  const now = data.now || {}, parts = [];
+  if (now.thinking_about) parts.push(`<span><span class="pulse"></span>thinking about <b>${esc(cut(now.thinking_about.topic, 60))}</b> (step ${esc(now.thinking_about.step)})</span>`);
+  else parts.push("<span>no train of thought running</span>");
+  if (now.explorer_last) parts.push(`<span>last exploring: <b>${esc(String(now.explorer_last.outcome).replace(/_/g, " "))}</b> ${esc(ago(now.explorer_last.at))}</span>`);
+  else parts.push("<span>the explorer has not run yet</span>");
+  document.getElementById("now").innerHTML = parts.join("");
+}
+
+// The live panel: the train of thought running right now, from now.thinking_about and that chain's own recorded
+// steps (real thought text, how each step was judged, when). Nothing here is invented: no chain, no steps shown.
+function renderThinking() {
+  const el = document.getElementById("thinking");
+  const now = (data && data.now) || {}, ta = now.thinking_about, ex = now.explorer_last;
+  if (!ta) {
+    el.classList.add("rest");
+    el.innerHTML = `<div class="tn-head"><span class="pulse"></span>At rest</div>
+      <div class="tn-sub">${ex ? `no train of thought running · last explored: ${esc(String(ex.outcome).replace(/_/g, " "))} ${esc(ago(ex.at))}`
+                               : "no train of thought running · the explorer has not run yet"}</div>`;
+    return;
+  }
+  el.classList.remove("rest");
+  const chain = (data.nodes || []).find(n => n.id === ta.chain_id), steps = (chain && chain.steps) || [];
+  const lastStep = steps.length ? steps[steps.length - 1].step : null;
+  let html = `<div class="tn-head"><span class="pulse"></span>Thinking now · step ${esc(ta.step)}</div>
+    <div class="tn-topic">${esc(cut(ta.topic, 160))}</div>`;
+  if (steps.length) {
+    html += `<ol class="tn-steps">` + steps.map(s =>
+      `<li class="${s.step === lastStep ? "latest" : ""}">
+        <span class="tn-out" style="color:${STEP_COLOR[s.judged] || "var(--text-dim)"}">${esc(STEP_NAME[s.judged] || "not judged")}</span>
+        <span class="tn-when">step ${esc(s.step)} · ${esc(ago(s.at))}</span>
+        <div class="tn-thought">${esc(cut(s.thought, 240))}</div></li>`).join("") + `</ol>
+      <span class="tn-goto" data-goto="${esc(chain.id)}">show in tree</span>`;
+  } else {
+    html += `<div class="tn-sub">no steps recorded yet</div>`;
+  }
+  el.innerHTML = html;
+  const goto = el.querySelector("[data-goto]");
+  if (goto) goto.onclick = e => { e.preventDefault(); select(goto.dataset.goto, true); };
+}
+
+// The "in brief" view: the few things that say what she is going through, in plain words, nothing else.
+const HOW_NOW = { DEEPENING_INSIGHT: "deepening it", CIRCULAR_REPETITION: "going in circles",
+                  ROADBLOCK_IMPASSE: "stuck on it", EXECUTIVE_RESOLUTION: "concluding it" };
+function renderBrief() {
+  const el = document.getElementById("brief");
+  const now = (data && data.now) || {}, ta = now.thinking_about, ex = now.explorer_last;
+  const nodes = (data && data.nodes) || [];
+  let html;
+  if (ta) {
+    const chain = nodes.find(n => n.id === ta.chain_id), steps = (chain && chain.steps) || [];
+    const last = steps.length ? steps[steps.length - 1] : null;
+    html = `<div class="b-card"><div class="b-state"><span class="pulse"></span>thinking now</div>
+      <div class="b-how">She is ${esc(HOW_NOW[last ? last.judged : ""] || "thinking it over")}.</div>
+      <div class="b-topic">${esc(cut(ta.topic, 160))}</div>`;
+    const felt = chain && feelingOf((nodes.find(n => n.id === chain.parent) || {}).feeling);
+    if (felt) html += `<div class="b-line">How she feels about it: <b>${esc(FEEL_NAME[felt.name] || felt.name)}</b>.</div>`;
+  } else {
+    html = `<div class="b-card"><div class="b-state"><span class="pulse"></span>at rest</div>
+      <div class="b-how">She is not thinking anything over right now.</div>`;
+  }
+  html += ex ? `<div class="b-line">Last she explored: <b>${esc(String(ex.outcome).replace(/_/g, " "))}</b>, ${esc(ago(ex.at))}.</div>`
+             : `<div class="b-line">The explorer has not run yet.</div>`;
+  const open = nodes.filter(n => n.type === "question" && n.status === "open");
+  if (open.length) {
+    const newest = open.reduce((a, b) => ((b.at || 0) > (a.at || 0) ? b : a));
+    html += `<div class="b-line">Sitting with <b>${open.length} open question${open.length > 1 ? "s" : ""}</b>; the newest: ${esc(cut(newest.label, 120))}</div>`;
+  } else html += `<div class="b-line">No open questions right now.</div>`;
+  const waiting = nodes.filter(n => n.type === "waiting").length;
+  if (waiting) html += `<div class="b-line">Waiting on a helper for <b>${waiting} question${waiting > 1 ? "s" : ""}</b>.</div>`;
+  el.classList.toggle("rest", !ta);
+  el.innerHTML = html + `</div>`;
+}
+
+async function load() {
+  try {
+    const r = await fetch(API, { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    data = await r.json();
+    nodeById = new Map(data.nodes.map(n => [n.id, n]));
+    data.nodes.forEach(n => { if (!firstSeen.has(n.id)) firstSeen.set(n.id, loads ? Date.now() : 0); });
+    loads += 1;
+    showNow();
+    renderThinking();
+    renderBrief();
+    if (mode !== "brief") { draw(); followHer(false); }
+    const cur = selected && data.nodes.find(n => n.id === selected);
+    if (cur && mode !== "brief") showDetail(cur);
+  } catch (e) {
+    document.getElementById("now").innerHTML = `<span>could not reach Aether (${esc(e.message)})</span>`;
+    const tn = document.getElementById("thinking");
+    tn.classList.add("rest");
+    tn.innerHTML = `<div class="tn-head"><span class="pulse"></span>At rest</div>
+      <div class="tn-sub">could not reach Aether (${esc(e.message)})</div>`;
+  }
+}
+// With "follow her" on, the view moves to what she is on whenever that changes (not on every refresh, so panning
+// around in between is not undone).
+function followHer(force) {
+  if (!follow || !data) return;
+  const id = [...liveIds()].find(x => placed.has(x));
+  if (!id || (id === lastLive && !force)) return;
+  lastLive = id;
+  const d = placed.get(id), el = svg.node(), k = Math.max(0.9, d3.zoomTransform(el).k);
+  svg.transition().duration(500).call(zoom.transform,
+    d3.zoomIdentity.translate(el.clientWidth / 3 - k * d.y, el.clientHeight / 2 - k * d.x).scale(k));
+}
+
+function setMode(m) {
+  mode = m; pref.set("mode", m); expandedDays = new Set(); firstDraw = true;
+  document.getElementById("modeBrief").classList.toggle("on", m === "brief");
+  document.getElementById("modeLive").classList.toggle("on", m === "live");
+  document.getElementById("modeAll").classList.toggle("on", m === "all");
+  document.body.classList.toggle("brief", m === "brief");
+  document.getElementById("window").disabled = m !== "live";
+  if (data) { renderBrief(); if (m !== "brief") draw(); }
+}
+document.getElementById("modeBrief").onclick = () => setMode("brief");
+document.getElementById("modeLive").onclick = () => setMode("live");
+document.getElementById("modeAll").onclick = () => setMode("all");
+const win = document.getElementById("window");
+win.value = String(windowS);
+if (!win.value) { win.value = "21600"; windowS = 21600; }
+win.onchange = () => { windowS = +win.value; pref.set("window", win.value); expandedDays = new Set(); firstDraw = true; draw(); };
+const fol = document.getElementById("follow");
+fol.checked = follow;
+fol.onchange = () => { follow = fol.checked; pref.set("follow", follow ? "1" : "0"); followHer(true); };
+setMode(["brief", "live", "all"].includes(mode) ? mode : "brief");
+document.getElementById("showWandering").onchange = () => { firstDraw = true; draw(); };
+document.getElementById("showChains").onchange = () => { firstDraw = true; draw(); };
+document.getElementById("fit").onclick = fit;
+load();
+setInterval(load, 20000);
+</script>
+<script src="/aether/static/js/lenis.min.js"></script>
+<script src="/aether/static/js/aether_pages.js?v=1.2"></script>
+</body>
+</html>

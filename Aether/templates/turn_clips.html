@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turn Clips — Aether</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('aetherTheme')||'midnight'}catch(e){document.documentElement.dataset.theme='midnight'}</script>
+<style>
+:root {
+  --bg: #080b11; --surface: #0f1420; --border: #1e293b; --border-bright: #334155;
+  --text: #f8fafc; --text-med: #94a3b8; --text-dim: #64748b;
+  --good: #10b981; --bad: #f43f5e; --rec: #06b6d4; --wait: #eab308;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 12px 20px;
+  border-bottom: 1px solid var(--border); background: var(--surface); }
+h1 { margin: 0; font-size: 16px; font-weight: 600; }
+h1 a { color: var(--text-med); text-decoration: none; font-weight: 400; margin-right: 8px; }
+main { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; }
+.intro { color: var(--text-med); font-size: 14px; margin: 0 0 18px; }
+h2 { font-size: 13px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-med);
+  margin: 26px 0 10px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px;
+  margin-bottom: 14px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+button { font: inherit; font-size: 14px; padding: 9px 14px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--border-bright); background: transparent; color: var(--text); }
+button.complete { border-color: var(--good); color: var(--good); }
+button.incomplete { border-color: var(--wait); color: var(--wait); }
+button:disabled { opacity: .4; cursor: default; }
+#status { margin-top: 12px; font-size: 14px; color: var(--text-med); min-height: 1.5em; }
+#status.recording { color: var(--rec); }
+#status.error { color: var(--bad); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+td, th { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+th { color: var(--text-dim); font-weight: 500; }
+.dim { color: var(--text-dim); font-size: 13px; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/aether/static/css/aether_themes.css?v=1.2">
+<link rel="stylesheet" href="/aether/static/css/aether_pages.css?v=1.1">
+</head>
+<body class="page-clips">
+<header><h1><a href="/aether/">Aether</a> Turn clips</h1>
+<nav class="pages-nav" aria-label="Her pages"><a href="/aether/asks">For you</a><a href="/aether/mind">Inner life</a><a href="/aether/curiosity">Curiosity</a></nav></header>
+<main>
+  <p class="intro">Record how you really talk to her, so Smart Turn is measured on your voice and your English and
+    Tanglish, not on test audio. Press a button and say one thing in one go: the clip ends at your first pause, as it
+    would in conversation. The clip is cut by the same speech detector
+    hands-free mode uses. About 10 of each is a fair first test.</p>
+
+  <div class="card">
+    <div class="buttons">
+      <button class="complete" id="recComplete">Record a finished sentence</button>
+      <button class="incomplete" id="recIncomplete">Record one I stop in the middle of</button>
+    </div>
+    <div id="status">Not recording.</div>
+    <p class="dim">Finished: "Can you check tomorrow's weather?" Stopped in the middle: "I was thinking we could, um…"
+      then stay quiet. Each recording is kept in <code>data/turn_clips/</code>.</p>
+  </div>
+
+  <h2>How Smart Turn does on your clips</h2>
+  <div class="card" id="results"><span class="dim">Loading…</span></div>
+</main>
+
+<script src="/aether/static/vendor/vad/ort.wasm.min.js"></script>
+<script src="/aether/static/vendor/vad/bundle.min.js"></script>
+<script>
+const statusEl = document.getElementById('status');
+const buttons = [document.getElementById('recComplete'), document.getElementById('recIncomplete')];
+
+function setStatus(text, cls = '') { statusEl.textContent = text; statusEl.className = cls; }
+
+async function refresh() {
+  const el = document.getElementById('results');
+  const res = await fetch('/api/aether/turn-clips');
+  const data = await res.json();
+  if (!res.ok) { el.innerHTML = `<span class="dim">Smart Turn is off here: ${data.detail}</span>`; return; }
+  const row = (label, r) => `<tr><td>${label}</td><td>${r.clips}</td><td>${r.right}</td>
+    <td>${r.clips ? Math.round(100 * r.right / r.clips) + '%' : '—'}</td></tr>`;
+  el.innerHTML = `<table><tr><th>Clips</th><th>Recorded</th><th>Judged right</th><th></th></tr>
+    ${row('Finished', data.complete)}${row('Stopped in the middle', data.incomplete)}</table>
+    <p class="dim">${data.accuracy === null ? 'No clips yet.'
+      : `Overall ${Math.round(data.accuracy * 100)}% right; median ${data.median_ms} ms per judgement on this machine.`}</p>`;
+}
+
+async function record(label) {
+  buttons.forEach(b => b.disabled = true);
+  let stream, micVad;
+  const done = () => {
+    buttons.forEach(b => b.disabled = false);
+    if (micVad) micVad.destroy();
+    if (stream) stream.getTracks().forEach(t => t.stop());
+  };
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    micVad = await vad.MicVAD.new({
+      model: 'v5', baseAssetPath: '/aether/static/vendor/vad/', onnxWASMBasePath: '/aether/static/vendor/vad/',
+      startOnLoad: false, redemptionMs: 400, preSpeechPadMs: 300, minSpeechMs: 250,
+      positiveSpeechThreshold: 0.5, negativeSpeechThreshold: 0.35,
+      getStream: async () => stream, pauseStream: async () => {}, resumeStream: async () => stream,
+      onSpeechStart: () => setStatus('Hearing you…', 'recording'),
+      onSpeechEnd: async (audio) => {
+        done();
+        const res = await fetch(`/api/aether/turn-clips/${label}`, { method: 'POST', body: audio });
+        setStatus(res.ok ? `Kept (${(audio.length / 16000).toFixed(1)} s, ${label}).` : `Not kept: ${(await res.json()).detail}`,
+                  res.ok ? '' : 'error');
+        refresh();
+      },
+    });
+    await micVad.start();
+    setStatus('Listening — speak now.', 'recording');
+  } catch (e) {
+    done();
+    setStatus(`Could not record: ${e.message || e}`, 'error');
+  }
+}
+
+buttons[0].addEventListener('click', () => record('complete'));
+buttons[1].addEventListener('click', () => record('incomplete'));
+refresh();
+</script>
+<script src="/aether/static/js/lenis.min.js"></script>
+<script src="/aether/static/js/aether_pages.js?v=1.2"></script>
+</body>
+</html>

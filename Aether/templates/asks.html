@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You — Aether</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('aetherTheme')||'midnight'}catch(e){document.documentElement.dataset.theme='midnight'}</script>
+<style>
+:root {
+  --bg: #080b11; --surface: #0f1420; --surface-2: #161e30; --border: #1e293b; --border-bright: #334155;
+  --text: #f8fafc; --text-med: #94a3b8; --text-dim: #64748b;
+  --ask: #a855f7; --ask-soft: rgba(168, 85, 247, .08); --good: #10b981; --bad: #f43f5e; --rec: #06b6d4;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 12px 20px;
+  border-bottom: 1px solid var(--border); background: var(--surface); }
+h1 { margin: 0; font-size: 16px; font-weight: 600; }
+h1 a, header nav a { color: var(--text-med); text-decoration: none; font-weight: 400; }
+h1 a { margin-right: 8px; }
+header nav { margin-left: auto; display: flex; gap: 14px; font-size: 13px; }
+main { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+.intro { color: var(--text-med); font-size: 14px; margin: 0 0 20px; }
+h2 { font-size: 13px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-med);
+  margin: 28px 0 10px; }
+.empty { color: var(--text-dim); font-size: 14px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px;
+  margin-bottom: 16px; scroll-margin-top: 16px; }
+.card.focus { border-color: var(--ask); box-shadow: 0 0 0 1px var(--ask) inset; }
+.meta { color: var(--text-dim); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.tag { font-size: 11.5px; border-radius: 4px; padding: 0 7px; border: 1px solid var(--ask); color: #e9d5ff; }
+.headline { font-size: 18px; font-weight: 600; margin: 8px 0 12px; line-height: 1.4; }
+.rec { border-left: 3px solid var(--rec); background: rgba(6, 182, 212, .07); padding: 8px 12px; border-radius: 0 6px 6px 0;
+  color: #cffafe; margin-bottom: 14px; }
+.rec b { color: var(--text); }
+h3 { font-size: 13px; font-weight: 600; color: var(--text-med); margin: 16px 0 4px; }
+p { margin: 0; }
+dl.terms { margin: 0; display: grid; grid-template-columns: minmax(110px, max-content) 1fr; gap: 6px 14px; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; color: var(--text-med); }
+.options { display: grid; gap: 8px; }
+.option { border: 1px solid var(--border-bright); border-radius: 8px; padding: 8px 12px; }
+.option b { display: block; }
+.option span { color: var(--text-med); font-size: 14px; }
+.unknown { color: #fde68a; }
+details { margin-top: 14px; }
+summary { cursor: pointer; color: var(--text-med); font-size: 13.5px; }
+.finding { border-left: 2px solid var(--border-bright); padding-left: 10px; margin-top: 10px; font-size: 14px; }
+.finding .q { font-weight: 600; }
+.finding .how { color: var(--text-dim); font-size: 12.5px; }
+.answer { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+.answer textarea { width: 100%; min-height: 60px; resize: vertical; background: var(--surface-2); color: var(--text);
+  border: 1px solid var(--border-bright); border-radius: 6px; padding: 8px 10px; font: inherit; font-size: 14px; }
+.answer .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.answer button { font: inherit; font-size: 14px; border-radius: 6px; padding: 6px 16px; cursor: pointer; border: 1px solid; }
+.answer .yes { background: rgba(16, 185, 129, .15); border-color: var(--good); color: #a7f3d0; }
+.answer .no { background: rgba(244, 63, 94, .12); border-color: var(--bad); color: #fecdd3; }
+.answer button:disabled, .answer textarea:disabled { opacity: .5; cursor: default; }
+.answer .hint { color: var(--text-dim); font-size: 12.5px; }
+.err { color: #fca5a5; font-size: 13px; }
+.done-row { border-bottom: 1px solid var(--border); padding: 10px 0; font-size: 14px; }
+.done-row .verdict { font-weight: 600; }
+.done-row .verdict.accepted { color: #a7f3d0; }
+.done-row .verdict.rejected { color: #fecdd3; }
+.done-row .note { color: var(--text-med); }
+.done-row .verdict.installed { color: #a7f3d0; }
+.done-row .verdict.failed, .done-row .verdict.retired { color: #fecdd3; }
+.done-row .verdict.waiting { color: #fde68a; }
+@media (max-width: 560px) { dl.terms { grid-template-columns: 1fr; } dl.terms dd { margin-bottom: 6px; } }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/aether/static/css/aether_themes.css?v=1.2">
+<link rel="stylesheet" href="/aether/static/css/aether_pages.css?v=1.1">
+</head>
+<body class="page-asks">
+<header>
+  <h1><a href="/aether/">Aether</a> For you</h1>
+  <nav class="pages-nav" aria-label="Her pages"><a href="/aether/asks" aria-current="page">For you</a><a href="/aether/mind">Inner life</a><a href="/aether/curiosity">Curiosity</a></nav>
+</header>
+<main>
+  <p class="intro">What Aether needs from you, written up so you can decide without looking anything up. She only
+    brings what needs your decision, money, accounts or hands; everything else she finds out herself.</p>
+  <h2>Waiting for your answer</h2>
+  <div id="waiting"><p class="empty">Loading…</p></div>
+  <h2>Answered</h2>
+  <div id="answered"></div>
+  <h2>Tools she built</h2>
+  <div id="tools"><p class="empty">Loading…</p></div>
+  <h2>Sparks you saved for her</h2>
+  <div id="sparks"><p class="empty">Loading…</p></div>
+</main>
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const KIND = {proposal: 'Proposal', missing: 'Something she cannot do'};
+function since(ts) {
+  const m = Math.round((Date.now() / 1000 - ts) / 60);
+  return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
+}
+
+function card(m) {
+  const b = m.brief;
+  const meta = `<div class="meta"><span class="tag">${esc(KIND[m.kind] || m.kind)}</span>
+    <span>for ${esc(m.aspiration_title)}</span><span>· ${since(m.created_at)}</span></div>`;
+  const rests = m.rests_on.length ? `<details><summary>What she found that this rests on (${m.rests_on.length})</summary>${
+    m.rests_on.map(f => `<div class="finding"><div class="q">${esc(f.question)}</div>
+      <div>${esc(f.finding || 'She found no answer to this.')}</div>
+      ${f.lesson ? `<div class="how">Lesson: ${esc(f.lesson)}</div>` : ''}
+      ${f.how.map(h => `<div class="how">${esc(h)}</div>`).join('')}</div>`).join('')}</details>` : '';
+  const body = b ? `
+    <div class="headline">${esc(b.headline)}</div>
+    <div class="rec"><b>She recommends:</b> ${esc(b.recommendation)}</div>
+    <h3>What this is about</h3><p>${esc(b.background)}</p>
+    ${b.why_it_matters ? `<h3>Why it matters</h3><p>${esc(b.why_it_matters)}</p>` : ''}
+    ${b.terms.length ? `<h3>Terms</h3><dl class="terms">${b.terms.map(t => `<dt>${esc(t.term)}</dt><dd>${esc(t.means)}</dd>`).join('')}</dl>` : ''}
+    <h3>Your choices</h3><div class="options">${b.options.map(o => `<div class="option"><b>${esc(o.choice)}</b><span>${esc(o.means)}</span></div>`).join('')}</div>
+    ${b.unknowns ? `<h3>What she could not find out</h3><p class="unknown">${esc(b.unknowns)}</p>` : ''}
+    ${b.why_him ? `<h3>Why this needs you</h3><p>${esc(b.why_him)}</p>` : ''}`
+    : `<div class="headline">${esc(m.text)}</div>${m.why ? `<p>${esc(m.why)}</p>` : ''}
+       <p class="hint" style="color:var(--text-dim)">She put this to you before she wrote things up in full.</p>`;
+  return `<article class="card" id="move-${m.move_id}">${meta}${body}${rests}
+    <div class="answer">
+      <textarea placeholder="Your answer in your own words (optional). It becomes what she remembers about it."></textarea>
+      <div class="row"><button class="yes" onclick="answer(${m.move_id}, 'accepted', this)">Accept</button>
+        <button class="no" onclick="answer(${m.move_id}, 'rejected', this)">Reject</button>
+        <span class="hint">Accept means you agree or will do it; she hears your answer either way.</span></div>
+    </div></article>`;
+}
+
+function doneRow(m) {
+  return `<div class="done-row" id="move-${m.move_id}"><span class="verdict ${m.status}">${m.status === 'accepted' ? 'Accepted' : 'Rejected'}</span>
+    · ${esc(m.brief ? m.brief.headline : m.text)} <span class="meta">· ${since(m.touched_at)}</span>
+    ${m.note ? `<div class="note">Your answer: ${esc(m.note)}</div>` : ''}</div>`;
+}
+
+async function load() {
+  try {
+    const moves = (await (await fetch('/api/aether/moves')).json()).moves;
+    const waiting = moves.filter(m => m.status === 'for_master'), done = moves.filter(m => m.status !== 'for_master');
+    document.getElementById('waiting').innerHTML = waiting.map(card).join('') || '<p class="empty">Nothing is waiting for you.</p>';
+    document.getElementById('answered').innerHTML = done.map(doneRow).join('') || '<p class="empty">Nothing answered yet.</p>';
+    const target = location.hash && document.querySelector(location.hash);
+    if (target) { target.classList.add('focus'); target.scrollIntoView(); }
+  } catch (e) {
+    document.getElementById('waiting').innerHTML = `<p class="err">Could not read what she put to you: ${esc(e.message || e)}</p>`;
+  }
+}
+
+const BUILD = {installed: ['installed', 'Installed'], failed: ['failed', 'Failed its tests'],
+  rejected: ['failed', 'Turned down in review'], retired: ['retired', 'Retired: answered nothing in use'],
+  unsent: ['waiting', 'Not sent for review'], proposed: ['waiting', 'Waiting for review'],
+  needs_owner: ['waiting', 'Needs your decision'], approved: ['installed', 'Approved']};
+
+async function loadTools() {
+  const box = document.getElementById('tools');
+  try {
+    const t = await (await fetch('/api/aether/tools')).json();
+    const have = t.installed.map(x => `<div class="done-row"><span class="verdict installed">${esc(x.name)}</span>
+      · ${esc(x.what)} <span class="meta">· answered ${x.answered} of ${x.uses} uses${
+      x.installed_at ? ` · installed ${since(x.installed_at)}` : ''}</span></div>`).join('') || '<p class="empty">She has no tools of her own right now.</p>';
+    const builds = t.builds.map(b => { const [cls, label] = BUILD[b.status] || ['', b.status];
+      return `<div class="done-row"><span class="verdict ${cls}">${esc(label)}</span> · ${esc(b.name)}
+      <span class="meta">· ${since(b.created_at)}</span><div class="note">${esc(b.need)}</div>
+      ${b.note ? `<div class="note">${esc(b.note)}</div>` : ''}</div>`; }).join('') || '<p class="empty">Nothing built lately.</p>';
+    box.innerHTML = `<h3>What she has</h3>${have}<h3>Built in the last ${t.days} days</h3>${builds}`;
+  } catch (e) {
+    box.innerHTML = `<p class="err">Could not read her tools: ${esc(e.message || e)}</p>`;
+  }
+}
+
+const SPARK = {unread: ['waiting', 'Not read yet'], explored: ['waiting', 'Read'], tool_built: ['installed', 'Tool built'],
+  for_master: ['waiting', 'Written up for you'], nothing_fits: ['failed', 'Nothing fits her']};
+const QSTATE = {open: 'still open', done: 'answered', parked: 'no answer found', dormant: 'resting', waiting: 'with a helper'};
+
+function sparkRow(s) {
+  const [cls, label] = SPARK[s.status] || ['', s.status];
+  const title = /^https?:\/\//.test(s.url || '') ? `<a href="${esc(s.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(s.title)}</a>` : esc(s.title);
+  const lines = [];
+  if (s.status === 'unread') lines.push(s.tries ? `She tried to read it ${s.tries}× and no model answered.` : 'She reads it in an upcoming explorer cycle, before her feeds.');
+  if (s.read && s.read.length) lines.push(`She read: ${s.read.map(esc).join(', ')}`);
+  else if (s.status !== 'unread') lines.push('None of its links could be read.');
+  if (s.question) lines.push(`Her question (${esc(QSTATE[s.question_status] || s.question_status)}): ${esc(s.question)}`);
+  if (s.finding) lines.push(`She found: ${esc(s.finding)}`);
+  const became = {tool: 'A tool idea for her workshop', brief: 'A change only you can make', nothing: 'Nothing fits'}[s.becomes];
+  if (became && s.note) lines.push(`${became}: ${esc(s.note)}`);
+  if (s.tool) lines.push(`Built: ${esc(s.tool)}`);
+  if (s.move_id) lines.push(`<a href="#move-${s.move_id}" style="color:var(--rec)">Her write-up for you</a>`);
+  return `<div class="done-row"><span class="verdict ${cls}">${esc(label)}</span> · ${title}
+    ${s.touched_at ? `<span class="meta">· ${since(s.touched_at)}</span>` : ''}${lines.map(l => `<div class="note">${l}</div>`).join('')}</div>`;
+}
+
+async function loadSparks() {
+  const box = document.getElementById('sparks');
+  try {
+    const sparks = (await (await fetch('/api/aether/sparks')).json()).sparks;
+    box.innerHTML = sparks.map(sparkRow).join('') || '<p class="empty">No sparks in SparkVault are marked for Aether.</p>';
+  } catch (e) {
+    box.innerHTML = `<p class="err">Could not read the sparks: ${esc(e.message || e)}</p>`;
+  }
+}
+
+async function answer(id, decision, btn) {
+  const box = btn.closest('.answer'), note = box.querySelector('textarea').value;
+  box.querySelectorAll('button, textarea').forEach(el => el.disabled = true);
+  try {
+    const r = await fetch(`/api/aether/moves/${id}/answer`, {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({decision, note})});
+    if (!r.ok) throw new Error((await r.json()).detail || r.status);
+    history.replaceState(null, '', location.pathname);
+    load();
+  } catch (e) {
+    box.querySelectorAll('button, textarea').forEach(el => el.disabled = false);
+    box.insertAdjacentHTML('beforeend', `<span class="err">Not saved: ${esc(e.message || e)}</span>`);
+  }
+}
+load();
+loadTools();
+loadSparks();
+</script>
+<script src="/aether/static/js/lenis.min.js"></script>
+<script src="/aether/static/js/aether_pages.js?v=1.2"></script>
+</body>
+</html>

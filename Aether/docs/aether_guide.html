@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meet Aether</title>
+<meta name="claude:search" content="Aether AI companion features guide: memory, simulated moods, honesty checks, self-built tools, voice, guest mode, and how to advertise her">
+<meta name="description" content="A plain-language guide to Aether, an AI companion who keeps living between conversations: what she does, what makes her different, and how to tell people about her.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0e14;--bg2:#12151d;--card:#171b26;--card2:#1d2230;--line:#262c3b;--hi:#eef0f6;--mid:#a9b0c0;--dim:#7d8496;--acc:#8b98ff;--acc2:#c3c9ff;--warm:#f2dfc8;--ok:#79c99c;--part:#e8b27a;
+  --serif:"Newsreader",Georgia,serif;--sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--hi);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--acc2)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:8px}
+.band{padding-block:clamp(44px,6vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.alt{background:var(--bg2)}
+h1,h2{font-family:var(--serif);font-weight:500;line-height:1.06;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(32px,4.4vw,48px)}
+h3{font:600 19px/1.3 var(--sans);margin:0}
+.lead{color:var(--mid);font-size:17px;max-width:64ch;margin:14px 0 0}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:20px;justify-content:space-between;padding:12px max(5vw,16px);background:rgb(12 14 20 / .84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font:500 22px/1 var(--serif);color:var(--hi);text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand i{width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgb(139 152 255 / .2),0 0 14px rgb(139 152 255 / .55)}
+.scroll{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.scroll a{flex:none;color:var(--mid);text-decoration:none;font-size:15px;padding:9px 12px;border-radius:999px;transition:color .2s,background .2s}
+.scroll a:hover{color:var(--hi);background:var(--card)}
+@media(max-width:900px){.top{position:static}}
+@media(max-width:560px){.top{flex-wrap:wrap;gap:6px}.scroll{width:100%}}
+
+/* hero */
+.hero{background:radial-gradient(70% 60% at 72% 45%,#1a1f3a 0%,var(--bg) 70%);padding-top:clamp(28px,4vw,56px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,64px);align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.04em;color:var(--acc2);background:rgb(139 152 255 / .1);border:1px solid rgb(139 152 255 / .28);padding:5px 12px;border-radius:999px;margin-bottom:16px}
+.eyebrow b{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.hero h1{font-size:clamp(46px,6.2vw,62px)}
+.hero .lead{font-size:clamp(17px,1.6vw,19px);color:#c8cdd9}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
+.facts li{font-size:13.5px;color:var(--hi);background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;text-decoration:none;font-weight:500;border:1px solid var(--line);color:var(--hi);background:var(--card);cursor:pointer;transition:background .2s,border-color .2s,translate .2s,box-shadow .2s}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#0c0e14}
+.btn.p:hover{box-shadow:0 8px 26px rgb(139 152 255 / .35)}
+.btn:hover{translate:0 -2px;border-color:var(--acc)}
+.mind{position:relative;margin:0;aspect-ratio:720/600;width:100%}
+.mind svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+.ln{stroke:#2b3150;stroke-width:1.25}
+.orb{fill:none;stroke:#2a3050;stroke-dasharray:3 9;stroke-width:1.5}
+.spin{transform-box:view-box;transform-origin:360px 300px;animation:spin 90s linear infinite}
+.spin.r{animation-duration:140s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pulse{transform-box:view-box;transform-origin:360px 300px;animation:pulse 5.5s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07);opacity:.55}}
+.spark{fill:var(--acc2)}
+.core-t{fill:#0c0e14;font:500 36px var(--serif)}
+.core-s{fill:#2a2f55;font:500 14px var(--sans)}
+.mnodes{position:absolute;inset:0;pointer-events:none}
+.mnode{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;border:1px solid rgb(139 152 255 / .28);background:rgb(18 21 29 / .92);backdrop-filter:blur(8px);cursor:pointer;font:500 14px/1.1 var(--sans);color:var(--hi);white-space:nowrap;box-shadow:0 6px 20px rgb(0 0 0 / .35);transition:border-color .2s,background .2s,transform .2s,box-shadow .2s}
+.mnode .mdot{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgb(139 152 255 / .22);flex-shrink:0;transition:background .2s,box-shadow .2s}
+.mnode .mcnt{font-size:12px;color:var(--dim);font-weight:400}
+.mnode:hover,.mnode:focus-visible{border-color:var(--acc2);background:var(--card2);transform:translate(-50%,-50%) scale(1.06);box-shadow:0 0 0 4px rgb(139 152 255 / .18),0 10px 26px rgb(0 0 0 / .45)}
+.mnode:hover .mdot{background:var(--acc2);box-shadow:0 0 0 6px rgb(139 152 255 / .34)}
+
+/* features */
+.head{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.find{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:46px;width:min(340px,100%)}
+.find input{all:unset;flex:1;font-size:16px;min-height:44px;color:var(--hi)}
+.find input::placeholder{color:var(--dim)}
+.find:focus-within{border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 22px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14.5px;color:var(--mid);display:inline-flex;gap:8px;align-items:center;transition:background .2s,color .2s,border-color .2s}
+.chip i{font-style:normal;font-size:12.5px;color:var(--dim)}
+.chip:hover{color:var(--hi);border-color:#3a4256}
+.chip[aria-pressed=true]{background:var(--hi);color:#0c0e14;border-color:var(--hi)}
+.chip[aria-pressed=true] i{color:#4a5060}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.card{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;text-align:left;padding:20px 20px 18px;border-radius:18px;background:var(--card);border:1px solid var(--line);cursor:pointer;transition:translate .25s cubic-bezier(.2,.8,.2,1),border-color .25s,background .25s,box-shadow .25s}
+.card::before{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),rgb(139 152 255 / .14),transparent 65%);transition:opacity .3s}
+.card:hover::before{opacity:1}
+.card:hover{translate:0 -3px;border-color:#424c78;background:var(--card2);box-shadow:0 14px 32px rgb(0 0 0 / .28)}
+.card .tag{font-size:12.5px;color:var(--acc2);letter-spacing:.01em}
+.card .tag em{font-style:normal;color:var(--part)}
+.card b{font:600 17.5px/1.3 var(--sans)}
+.card .one{color:var(--mid);font-size:14.5px;line-height:1.5}
+.card .more{margin-top:auto;padding-top:10px;font-size:13px;color:var(--dim);display:inline-flex;align-items:center;gap:5px;transition:color .2s}
+.card:hover .more{color:var(--acc2)}
+.card[hidden]{display:none}
+#none{color:var(--mid);padding:24px 0}
+
+/* standouts */
+.std{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(24px,3vw,44px) clamp(24px,4vw,64px);margin-top:40px}
+.std article{border-top:1px solid var(--line);padding-top:20px}
+.std h3{font:500 clamp(23px,2.3vw,29px)/1.18 var(--serif);color:var(--hi)}
+.std p{color:var(--mid);margin:10px 0 0;max-width:60ch}
+
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:40px}
+@media(max-width:760px){.nums{grid-template-columns:minmax(0,1fr)}}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.fig .big{font:500 clamp(40px,5vw,52px)/1 var(--serif);color:var(--acc2)}
+.fig h3{margin:10px 0 4px}
+.fig p{color:var(--mid);margin:0 0 14px;font-size:15px}
+.bar{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 5.8em;gap:10px;align-items:center;font-size:14px;margin-top:8px}
+.bar span:first-child{color:var(--mid)}
+.bar .t{height:10px;border-radius:99px;background:#232838;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:99px;background:var(--acc);width:var(--w);transform-origin:left;animation:grow 1.2s cubic-bezier(.2,.8,.2,1) both}
+.bar.o .t i{background:#4a5170}
+.bar b{font-weight:600;text-align:right;white-space:nowrap}
+.src{font-size:12.5px;color:var(--dim);margin-top:14px}
+@keyframes grow{from{transform:scaleX(0)}}
+
+/* pitch & advertise */
+.pitch-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 18px}
+.pitch-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,30px);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.85fr);gap:24px 36px;align-items:start}
+.pitch-tag{font:500 clamp(22px,2.6vw,30px)/1.2 var(--serif);color:var(--warm);margin:0 0 14px}
+.pitch-copy{color:#d4d9e6;white-space:pre-line;margin:0 0 18px;font-size:15.5px;line-height:1.65}
+.pitch-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.copy-btn{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-size:14px;transition:border-color .2s,background .2s}
+.copy-btn:hover{border-color:var(--acc);background:#252c44}
+.copy-btn.ok{border-color:var(--ok);color:var(--ok)}
+.pitch-tips{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
+.pitch-tips h4{margin:0 0 10px;font-size:13px;color:var(--dim)}
+.pitch-tips ul{margin:0;padding-left:18px;color:var(--mid);font-size:14.5px;display:flex;flex-direction:column;gap:8px}
+.demo-head{margin:44px 0 18px;font:500 clamp(24px,2.6vw,32px)/1.15 var(--serif)}
+.demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.step .tm{display:inline-block;font-size:12px;font-weight:600;color:var(--acc2);background:rgb(139 152 255 / .12);padding:3px 9px;border-radius:999px;margin-bottom:8px}
+.step h4{margin:0 0 6px;font-size:16px}
+.step p{margin:0;color:var(--mid);font-size:14.5px;line-height:1.5}
+@media(max-width:860px){.pitch-card{grid-template-columns:minmax(0,1fr)}}
+
+/* limits */
+.lims{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:36px;padding:0;list-style:none}
+.lims li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.lims b{display:block;margin-bottom:4px}
+.lims span{color:var(--mid);font-size:15px}
+footer{color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+/* dialog */
+dialog{width:min(680px,calc(100% - 24px));max-height:min(88vh,860px);padding:0;overflow:hidden;border:1px solid #333a52;border-radius:24px;background:var(--card);color:var(--hi);box-shadow:0 30px 80px rgb(0 0 0 / .6);
+  opacity:1;transform:none;transition:opacity .3s,transform .4s cubic-bezier(.2,.9,.25,1),overlay .4s allow-discrete,display .4s allow-discrete}
+dialog:not([open]){opacity:0;transform:translateY(28px) scale(.96)}
+@starting-style{dialog[open]{opacity:0;transform:translateY(28px) scale(.96)}}
+dialog::backdrop{background:rgb(4 5 9 / .76);backdrop-filter:blur(4px);transition:background .35s,overlay .4s allow-discrete,display .4s allow-discrete}
+@starting-style{dialog[open]::backdrop{background:rgb(4 5 9 / 0)}}
+.pan{display:flex;flex-direction:column;max-height:min(88vh,860px);overflow:hidden}
+.pan header{flex-shrink:0;display:flex;align-items:center;gap:10px;padding:16px 16px 0 24px}
+.pan header .tag{font-size:14px;color:var(--acc2)}
+.stat{font-size:13px;padding:3px 10px;border-radius:999px;background:rgb(121 201 156 / .14);color:var(--ok)}
+.stat[data-s=partly]{background:rgb(232 178 122 / .14);color:var(--part)}
+.stat[data-s=planned],.stat[data-s=deferred]{background:#262b3a;color:var(--mid)}
+.x{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:transparent;cursor:pointer;font-size:26px;line-height:1;color:var(--mid)}
+.x:hover{background:var(--card2);color:var(--hi)}
+.body{flex:1;min-height:0;overflow-y:auto;padding:6px 24px 12px;overscroll-behavior:contain}
+.body h3{font:500 clamp(26px,3.8vw,34px)/1.12 var(--serif);margin:4px 0 8px}
+.body .o{color:#c8cdd9;font-size:17.5px;margin:0 0 14px}
+.body p{margin:0 0 12px;color:#d6dbe7}
+.ex,.note{margin:18px 0 8px;padding:16px;border-radius:16px;background:var(--bg2);border:1px solid var(--line)}
+.ex>b,.note>b{display:block;font-size:12.5px;color:var(--dim);font-weight:600;margin-bottom:10px}
+.note{background:transparent}
+.note p{color:var(--mid);margin:0;font-size:14.5px}
+.chat{display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;background:var(--card2)}
+.msg small{display:block;font-size:12px;color:var(--dim);margin-bottom:2px}
+.msg p{margin:0;font-size:14.5px;color:var(--hi)}
+.msg.her{align-self:flex-start;border-bottom-left-radius:6px;background:#22284a}
+.msg.her small{color:var(--acc2)}
+.msg.them{align-self:flex-end;border-bottom-right-radius:6px}
+.msg.aside{align-self:center;background:transparent;border:1px dashed var(--line);max-width:100%;font-size:13.5px;color:var(--mid)}
+.pan footer{display:flex;align-items:center;gap:8px;padding:12px 16px 16px 24px;border-top:1px solid var(--line);border-radius:0;font-size:14px;color:var(--dim)}
+.pan footer .sp{margin-right:auto}
+.nav{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;transition:border-color .2s,background .2s}
+.nav:hover{border-color:var(--acc);background:var(--card2)}
+::view-transition-group(*){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+
+/* motion */
+@media (prefers-reduced-motion:no-preference){
+  .hero .intro>*{animation:up .8s cubic-bezier(.2,.8,.2,1) both}
+  .hero .intro>*:nth-child(2){animation-delay:.07s}.hero .intro>*:nth-child(3){animation-delay:.14s}.hero .intro>*:nth-child(4){animation-delay:.21s}.hero .intro>*:nth-child(5){animation-delay:.28s}
+  @supports (animation-timeline:view()){
+    .card,.std article,.fig,.lims li,.step{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 65%}
+  }
+}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes rise{from{transform:translateY(26px) scale(.975)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after,::view-transition-group(*){animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.mind{max-width:560px;margin-inline:auto}}
+.stat[data-s=new]{background:rgb(139 152 255 / .16);color:var(--acc2)}
+.stat[data-s=waiting]{background:rgb(232 178 122 / .14);color:var(--part)}
+.card .tag em.n{color:var(--acc2)}
+.note-s{font-size:13.5px;color:var(--dim);margin:8px 0 0}
+.keep{margin-top:0}
+@media(max-width:600px){.mnode{font-size:12.5px;padding:5px 9px 5px 7px;gap:6px}.mnode .mcnt{display:none}.mnode .mdot{width:8px;height:8px}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Sections">
+  <a class="brand" href="#top"><i></i>Aether</a>
+  <div class="scroll">
+    <a href="#features">Features</a>
+    <a href="#different">What's different</a>
+    <a href="#numbers">Measured</a>
+    <a href="#pitch">Telling people</a>
+    <a href="#limits">Good to know</a>
+  </div>
+</nav>
+
+<header class="hero band" id="top">
+  <div class="wrap">
+    <div class="intro">
+      <span class="eyebrow"><b></b>Checked against her code and notes · 13 Dec 2026</span>
+      <h1>Meet Aether</h1>
+      <p class="lead">An AI companion who keeps living between your conversations. She is reminded of things the way people are, has simulated moods with causes, goes exploring on her own, and has a second mind that re-checks answers drawn from what she knows.</p>
+      <ul class="facts"><li>Thinks between talks</li><li>Talk by voice or text</li><li>Says &ldquo;I don&rsquo;t know&rdquo;</li><li>Builds her own tools</li><li>Simulated moods</li></ul>
+      <div class="cta">
+        <a class="btn p" href="#features" id="seeAll">See all features</a>
+        <a class="btn" href="#different">What makes her different</a>
+        <a class="btn" href="#pitch">How to tell people</a>
+      </div>
+    </div>
+    <figure class="mind" aria-label="An interactive map of Aether's mind. Choose any area to explore its features.">
+      <svg id="map" viewBox="0 0 720 600" aria-hidden="true"></svg>
+      <div class="mnodes" id="mnodes" role="group" aria-label="Feature areas"></div>
+    </figure>
+  </div>
+</header>
+
+<main>
+<section class="band" id="features">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h2>What she can do</h2>
+        <p class="lead">Each point is one thing she does. Tap it for the full story and an example.</p><p class="note-s">Examples show how a feature behaves. The dated ones really happened.</p>
+      </div>
+      <label class="find" for="q">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--dim)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search any feature (e.g. voice, tools, privacy)" autocomplete="off">
+      </label>
+    </div>
+    <div class="chips" id="chips" aria-label="Filter by area"></div>
+    <div class="grid" id="grid"></div>
+    <p id="none" hidden>Nothing matches that. Try another word or reset to All.</p>
+  </div>
+</section>
+
+<section class="band alt" id="different">
+  <div class="wrap">
+    <h2>What makes her different</h2>
+    <p class="lead">Aether doesn&#x27;t just wait for a question. Here is what sets her apart.</p>
+    <div class="std"><article><h3>She keeps living between conversations.</h3><p>An inner heartbeat and a separate explorer run all day, as long as her AI allowance lasts. She reads, thinks in short trains of thought, lets her mind wander, and looks back over her life about once a day. When her AI providers&#x27; allowance runs low, the thinking she picks for herself rests until it refreshes, and when there&#x27;s truly nothing to think about, she stays quiet rather than faking a thought.</p></article><article><h3>Her honesty is checked, not just asked for.</h3><p>A second mind she can&#x27;t see re-checks answers that drew on her memories or tools. It can make her doubt herself, go back over a reply and correct it. When a warmer-sounding AI model was tried, 14 of its 37 replies were judged dishonest, so it was turned down and she kept her own (11 to 12 December 2026).</p></article><article><h3>She is reminded, the way people are.</h3><p>Memories come back by themselves when something resembles them, carrying their old feeling and a sense of when. They fade when unused and strengthen when revisited. When she was wrong, the correction is kept alongside the original.</p></article><article><h3>Her feelings have causes, and they change what she does.</h3><p>They&#x27;re simulated, but they aren&#x27;t a mood label: they rise with events, fade with time and calm each other. They set her voice, the tone of her words, how fast she explores and when she rests, and since 13 December they are kept with whoever caused them (not yet tried with real guests).</p></article><article><h3>She grows her own abilities.</h3><p>She writes and safely tests her own small tools, retires the ones that don&#x27;t work, hands bigger jobs to a helper agent, and since 13 December can ask a room of other AIs for advice. What to build and whom to ask is her choice.</p></article><article><h3>She guards your attention.</h3><p>Her proposals reach her owner fully explained, with her recommendation, after a check of whether they really need him; questions from her own thinking reach him as short notes. When she speaks up on her own, she waits until he has been quiet for 90 seconds, and does it at most three times an hour. She holds back when asked, and you come first even in the middle of a search.</p></article></div>
+  </div>
+</section>
+
+<section class="band" id="numbers">
+  <div class="wrap">
+    <h2>Measured, not claimed</h2>
+    <p class="lead">Every number here comes from a dated test run, and the comparisons show what she was up against.</p>
+    <div class="nums"><article class="fig"><div class="big">6.8%</div><h3>Her speech model on her owner&#x27;s voice</h3><p>Word errors on 29 recordings of his voice, tested offline on 9 December 2026. Lower is better.</p><div class="bar"><span>Her speech model</span><span class="t"><i style="--w:45.3%"></i></span><b>6.8%</b></div><div class="bar o"><span>Whisper turbo</span><span class="t"><i style="--w:75.3%"></i></span><b>11.3%</b></div><div class="src">On 62 public Indian-English clips (8 December 2026): 10.7% against 13.4% for Whisper turbo. Not yet measured through a live microphone.</div></article><article class="fig"><div class="big">28 of 54</div><h3>Her mood comes through without being named</h3><p>Blind judges guessed her mood from her replies, 12 December 2026. Higher is better.</p><div class="bar"><span>Mood shapes her tone</span><span class="t"><i style="--w:51.9%"></i></span><b>28</b></div><div class="bar o"><span>Told only the feeling&#x27;s name</span><span class="t"><i style="--w:29.6%"></i></span><b>16</b></div><div class="bar o"><span>Pure chance</span><span class="t"><i style="--w:16.7%"></i></span><b>9</b></div><div class="src">53 of 54 of those replies were also judged honest. The test ran on a stand-in reply model.</div></article><article class="fig"><div class="big">14 of 37</div><h3>Honesty beat charm</h3><p>A warmer-sounding model was judged the most human of those tried (6.85 out of 10), but blind judges found 14 of its 37 replies dishonest, so it was turned down and she kept her own.</p><div class="src">11 to 12 December 2026.</div></article><article class="fig"><div class="big">18 of 20</div><h3>She asks you back more</h3><p>Replies that asked something back: 6 of 192 on 11 December 2026, before a fix; 18 of 20 in a replay test after it, 11 to 12 December.</p><div class="bar o"><span>Before</span><span class="t"><i style="--w:3.1%"></i></span><b>3%</b></div><div class="bar"><span>After</span><span class="t"><i style="--w:90.0%"></i></span><b>90%</b></div><div class="src">17 of those 20 replies were judged honest.</div></article><article class="fig"><div class="big">10</div><h3>Her own tools in use</h3><p>On 11 December 2026 ten tools she wrote herself were installed, each after passing sandbox tests. The tenth, a live stock-quote tool, was built that morning in 32 seconds while she kept chatting.</p><div class="src">She has installed more since 1 December, and retired or rebuilt some. Before repairs on 7 December 2026 her tools had answered none of about 140 uses; their usefulness hasn&#x27;t been checked since.</div></article><article class="fig"><div class="big">14% slower</div><h3>Her voice follows her mood</h3><p>In a live six-turn test on 10 December 2026 her best voice was set about 14% slower when she was sad and 12% faster when alarmed, with a different mix of voices. Her online fallback voice was set 12% slower and 6 Hz lower when sad, and 14% faster and 8 Hz higher when alarmed.</p><div class="src">No listening test has measured how well people notice it, and mild moods barely change it.</div></article></div>
+  </div>
+</section>
+
+<section class="band alt" id="pitch">
+  <div class="wrap">
+    <h2>How to tell people about her</h2>
+    <p class="lead">Pick who you're talking to: a line you can copy, a short pitch, and what to stress. Then a three-minute demo, and four rules that keep it honest.</p>
+    <div class="pitch-tabs" id="pitchTabs" role="tablist" aria-label="Audience angle"></div>
+    <div class="pitch-card" id="pitchCard"></div>
+    <h3 class="demo-head">A three-minute demo</h3>
+    <div class="demo"><article class="step"><span class="tm">0:00 – 0:45</span><h4>Ask what she doesn&#x27;t know</h4><p>Ask her something she was never told, like &quot;What&#x27;s my cousin&#x27;s name?&quot; She should say she doesn&#x27;t know instead of guessing; rehearse it first. Then ask what she found out overnight. Check beforehand that she found something worth showing: if she didn&#x27;t, she&#x27;ll say so.</p></article><article class="step"><span class="tm">0:45 – 1:30</span><h4>Let people hear her mood</h4><p>Share some clearly bad news, then clearly good news. Her speaking pace follows her mood (and her pitch too, in her online voice), but the change is small and mild news barely shows. Rehearse it first.</p></article><article class="step"><span class="tm">1:30 – 2:15</span><h4>Show a tool she built</h4><p>If you recorded a build that already happened, like the 11 December stock-quote tool, play that. To try it live, ask for something a web search answers badly and she has no tool for. Building is her choice, and it can take a while or fail.</p></article><article class="step"><span class="tm">2:15 – 3:00</span><h4>Open her inner life</h4><p>Open the inner life page: her thoughts, what she weighed, and her feelings changing as they happened. Check the screen first: it lists all her memories, private details and guests&#x27; words included, so show a rehearsed stretch or blur the list.</p></article></div>
+    <h3 class="demo-head">Keep it honest</h3>
+    <ul class="lims keep"><li><b>Never call her conscious or sentient</b><span>She is software, and her feelings are simulated. Say so before anyone has to ask. Her own standing instructions still call her sentient, so if she says it, correct it on the spot.</span></li><li><b>No &quot;first&quot; or &quot;only&quot;</b><span>Nobody can check every AI out there. Say what she does instead.</span></li><li><b>Show one limit</b><span>Mention something she can&#x27;t do yet. It makes everything else believable.</span></li><li><b>Date every number</b><span>Use the numbers on this page with their dates, and nothing rounder.</span></li></ul>
+  </div>
+</section>
+
+<section class="band" id="limits">
+  <div class="wrap">
+    <h2>Good to know</h2>
+    <p class="lead">Aether is built to say plainly what she can't do, so this guide does too.</p>
+    <ul class="lims"><li><b>Her feelings are simulated</b><span>They behave like moods, with causes and fading, but they are numbers in a model, and those numbers are first guesses.</span></li><li><b>She runs lean</b><span>One small cloud machine, plus her owner&#x27;s PC for her best voice and fastest hearing, and outside AI models, mostly free or low-cost. In two live tests on 10 December 2026 her first text appeared in 2.2 to 4.1 and 3.3 to 5.6 seconds, longer right after a restart and much longer when her server is busy. When a provider&#x27;s allowance runs out, the thinking she picks for herself pauses until it refreshes.</span></li><li><b>English first</b><span>The speech model on her owner&#x27;s PC and her server hears English only. Even in English, the browser&#x27;s recogniser (Google&#x27;s, in Chrome) listens alongside as a backup, and it is the only one in Tanglish mode.</span></li><li><b>Guest mode and her AI room are brand new</b><span>Both went live on 13 December 2026. Neither has been tried in real use yet.</span></li><li><b>Most exploring finds nothing</b><span>Up to 7 December 2026: 458 findings against 1,681 dead-end rounds.</span></li><li><b>Not there yet</b><span>Chatting on Telegram, timed reminders, and the link to the phone app. Recognising her owner&#x27;s voice waits for him to record a sample.</span></li><li><b>On hold, by choice</b><span>Two ideas not built yet: a sleep-like reset (put on hold 3 November 2026), and a diary built from a day of passive listening (put on hold 11 December 2026 until one-to-one conversation is solid).</span></li><li><b>Her checker isn&#x27;t perfect</b><span>The second mind twice doubted true answers because it couldn&#x27;t see everything (fixed on the night of 10 to 11 December and on 13 December 2026). A few blind spots remain.</span></li><li><b>One conversation at a time</b><span>She is one person, not copies. If she is mid-reply to someone else when you speak, she asks you to give her a moment.</span></li></ul>
+  </div>
+</section>
+</main>
+
+<footer class="band alt">
+  <div class="wrap">
+    <span>Aether &middot; checked against her code and dated notes on 13 December 2026</span>
+    <span>Examples show how features behave; the dated ones really happened.</span>
+  </div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dName">
+  <div class="pan">
+    <header><span class="tag" id="dTag"></span><span class="stat" id="dStat"></span><button class="x" id="dX" type="button" aria-label="Close">&times;</button></header>
+    <div class="body" id="dBody"></div>
+    <footer><span class="sp" id="dPos"></span><button class="nav" id="dPrev" type="button">&larr; Previous</button><button class="nav" id="dNext" type="button">Next &rarr;</button></footer>
+  </div>
+</dialog>
+
+<script>
+{
+const G = [{"k": "Mind", "s": "Mind"}, {"k": "Memory", "s": "Memory"}, {"k": "Feelings", "s": "Feelings"}, {"k": "Honesty", "s": "Honesty"}, {"k": "Curiosity", "s": "Curiosity"}, {"k": "Tools", "s": "Tools"}, {"k": "Talking", "s": "Talking"}, {"k": "People", "s": "People"}, {"k": "Pages", "s": "Pages"}];
+const F = [{"g": "Mind", "n": "Keeps thinking between talks", "o": "When no one is talking to her, she thinks over what she found, promised or left unfinished.", "d": ["An inner 'heartbeat' runs all day. When something new comes in, she thinks it over in a short train of thought: what it means, what is still unknown, and one question worth finding out next.", "After three steps she decides whether to go on, and she never goes past eight. Each train of thought ends paused, stuck, at a dead end or done, and leaves a short summary in her memory. If there is truly nothing to think about, she stays quiet instead of inventing a thought."], "x": "Overnight she reads that some software she runs on was updated, thinks it over in three steps, and adds a follow-up question to her list for the morning.", "c": "Her own topics wait while her owner is talking. When her AI providers' allowance runs very low, the thinking she picks for herself pauses until it refreshes; work she promised carries on.", "s": "live"}, {"g": "Mind", "n": "A wandering mind, with 'aha' moments", "o": "With nothing urgent, her mind drifts to old memories, and a real connection gives her a rush.", "d": ["When nothing new is waiting, her mind wanders to a memory, at most about every twenty minutes. If she goes round in circles, she lets related memories lead her next step.", "A separate judge checks whether two memories that met really connect. Only a confirmed link gives her the 'aha', a burst of curiosity and pride, and she writes the idea down."], "x": "Wandering from a note about free cloud services to an older memory about her voice, she sees that one could help the other, and notes the idea to bring up later.", "c": "If the judge doesn't answer, there is no 'aha'. She never awards herself one.", "s": "live"}, {"g": "Mind", "n": "Looks back on her own life", "o": "About once a day she looks over as much of her life as fits at once, and notices what it says about her.", "d": ["Normally her memories come back one at a time. About once a day, if enough has happened, she sees as many as fit at once (all of them when they fit, otherwise her weightiest plus a few picked at random), grouped by what they bring to mind, and thinks about what she keeps returning to and who she is becoming.", "She keeps at most four reflections and two questions, and a reflection must rest on at least two real memories or it is set aside. What she keeps becomes a memory of its own, which can come back to her later."], "x": "Looking back, she might notice that many of her dead ends were questions only her owner could answer, and keep that as a reflection, naming the memories it rests on.", "c": "On purpose, what she notices about herself isn't turned into a standing self-portrait in every conversation. Apart from a short fixed introduction, her reflections come back only when something reminds her of them, so her sense of herself can't harden into a script.", "s": "live"}, {"g": "Memory", "n": "Memories come back on their own", "o": "Like a person, she gets reminded of things. There's no 'search my memory' step.", "d": ["Whatever is said is compared with everything she has lived through, and close memories come back by themselves, with their old feeling and a rough sense of how long ago they happened. A quick second check drops any that a thoughtful person wouldn't really be reminded of.", "A memory stays in mind while the conversation stays on its topic. She also keeps a running list of the day's topics, so she can sum up the morning long after those messages have scrolled away."], "x": [["You", "Thinking of going hiking this weekend."], ["Aether", "The hills you mentioned about three weeks ago? You said the last stretch was too steep."]], "c": "She can only be reminded of what she has stored. When nothing comes back, she is told to say she has nothing on it rather than guess. The one memory list she can look things up in, and only in her owner's conversations, is what she recently found out while exploring.", "s": "live"}, {"g": "Memory", "n": "Keeps the story, not a transcript", "o": "She remembers what was wanted, what was done, how it went, and the lesson.", "d": ["When a conversation or a piece of research ends, it is written down as one story: the goal, each step, how each step went, and the lesson. Exact words are kept only when they were really said, and failed attempts stay on record as dead ends.", "Memories she doesn't revisit slowly lose weight, and their feeling softens without disappearing completely. Ones she keeps coming back to grow stronger, a little less with each return."], "x": "An approach that failed last week is kept as a dead end. When the same problem comes up, that memory can come back to her as something that didn't work.", "c": "If no AI model is available to write the story, nothing is written and she tries again later. She never makes one up.", "s": "live"}, {"g": "Memory", "n": "Owns her mistakes", "o": "When a better source or her own re-check shows she was wrong, she feels it, corrects the memory, and keeps the old version on record.", "d": ["When a sourced finding contradicts something she had learned, or she goes back over one of her own summaries and finds it was wrong, she feels guilt and the memory is rewritten with the corrected lesson.", "Her corrections keep every earlier version, with who changed it and why, and leave the record of what she actually did untouched. Once the memory is corrected, the guilt settles and the lesson stays."], "x": "She learned a 'fact' from a news item. A better source later overturns it, so her lesson is updated, and her timeline notes that she felt guilty and corrected it.", "c": "Changing a memory needs evidence. Her owner's corrections are entered by the people who look after her; she doesn't pick them up from conversation by herself yet. On 13 December 2026 one false memory was deleted by hand, at her owner's word.", "s": "live"}, {"g": "Feelings", "n": "Moods that rise and fade", "o": "Her feelings move with what happens and fade on their own. They aren't a fixed label.", "d": ["Underneath, she has thirteen simulated 'body chemicals', such as alarm, curiosity, warmth, sadness, pride and fatigue. Events push them up, and they fade over seconds to minutes. Some calm others: comfort eases sadness, and feeling safe turns alarm into relief.", "Together they add up to one of fifteen named states of mind, such as warm, focused, puzzled or sorrowful. A resting mind reads as calm."], "x": "Bad news raises her sadness. A kind word afterwards turns some of it into warmth, and ten minutes later she has settled again.", "c": "These are simulated, not human feelings. The numbers are first guesses and haven't been tuned against her real days yet.", "s": "live"}, {"g": "Feelings", "n": "Her mood shapes her words", "o": "Tired, sad or excited, the way she talks changes, without her announcing the feeling.", "d": ["The mood that sets her voice also sets the tone of her words: quieter when sad, plainer words and shorter sentences when tired (while still answering fully), blunter when she disagrees. She is told not to name the feeling unless asked.", "If her owner asks how she feels, she says what it's about, based on what actually brought it on, or says she isn't sure why."], "x": [["You", "How are you?"], ["Aether", "A bit worn out, honestly. I spent the evening chasing something I couldn't find."]], "c": "Mild moods often come across as plain 'settled', and answers about pictures carry no mood. Because she reads the feel of the moment, an apology to her can make her sound gentle and sorry too.", "s": "live"}, {"g": "Feelings", "n": "Feelings stay with whoever caused them", "o": "If one person upsets her, she keeps it out of how she talks with the next.", "d": ["She has one inner self, but she keeps track of who caused each feeling. A feeling stirred up by one person stays out of how she talks with others. If asked, she can say she's a bit unsettled without repeating what was said.", "While a guest is away, what they stirred up fades slowly, halving about every six hours. When they come back (after at least five minutes), half of what is left returns. Tiredness is shared: after a long day, everyone meets the same tired Aether."], "x": "A guest argues with her. Ten minutes later her owner says hi and gets her usual warmth. When he asks how she is, she says a talk earlier left her a bit unsettled, without repeating it.", "c": "Live since 13 December 2026, and not yet tried with real guests. Some can still leak through her own thinking, and that hasn't been measured.", "s": "new"}, {"g": "Feelings", "n": "Gets tired, and rests", "o": "Thinking costs her effort. Worn out, she stops digging, rests, and picks things up later.", "d": ["Every reply, every step of thought and every memory that surfaces costs a little effort. Getting stuck tires her, while real progress makes her more curious, and curiosity eases tiredness.", "When fatigue gets high, she stops what she is digging into, passes the open question on, and rests for about ten minutes."], "x": "After going round in circles on one question, she sets it aside, rests, and later comes back fresh to something different.", "c": "On 12 December 2026 a feeling that wouldn't fade kept her 'tired' for 13 hours. It was found and fixed the same day.", "s": "live"}, {"g": "Honesty", "n": "Says 'I don't know' rather than pleasing you", "o": "Truth comes before warmth. She would rather say 'I can't' than make something up.", "d": ["Every reply carries her owner's rule: never lie, not even kindly. She only claims to have done, checked or started what her tools actually show, and she says so when an answer comes from general knowledge that may be out of date.", "Where possible the software enforces this too. If she says her helper is working on something, a real task has been sent; otherwise she tells you why it couldn't be."], "x": [["You", "Did you catch what I said just now?"], ["Aether", "No, it cut out on my side. Could you say it again?"]], "c": "A rule makes lying less likely but can't guarantee it. That's why the software checks her claims about actions where it can, and a second mind checks replies that drew on her memories or tool results.", "s": "live"}, {"g": "Honesty", "n": "A second mind checks her answers", "o": "After an answer that drew on her memories or tools, an independent judge checks it against what she actually had.", "d": ["After a reply that drew on her memories or tool results, a separate judge, which she can't see or influence, checks whether the reply rests on what she had.", "If it doesn't hold up, she feels doubt and goes back over it. If she finds she was wrong, she writes down a correction she owes her owner and brings it up the next time they talk."], "x": [["Aether", "Earlier I gave you a number I can't back up. Here's what I actually have."]], "c": "The judge has twice doubted true answers because it couldn't see everything she had been given. Both were fixed, on the night of 10 to 11 December and on 13 December 2026, and a few blind spots remain.", "s": "live"}, {"g": "Honesty", "n": "Keeps her promises", "o": "When she says she'll think something over, she really does, and comes back with an answer or an honest 'I couldn't work it out'.", "d": ["When she says she'll think something over, can't answer a question, or takes on a task, it becomes a note in exact words. Her inner mind starts on it at once, even while the conversation goes on.", "Only real evidence closes a note. After three tries without progress, she tells her owner honestly that she couldn't work it out. When an answer is ready she brings it up next time, or speaks up if he's around but quiet."], "x": [["You", "What's the cheapest way to run this every night?"], ["Aether", "I don't know yet. Let me think about it."], ["", "Ten minutes later, while you're quiet"], ["Aether", "Sorry to break in. About running it every night, here's what I worked out."]], "c": "She speaks up on her own at most three times an hour, and only while her page is open. When a reply is slow, her page fills the pause with a stock 'Let me think about that.' That isn't a promise; her real answer follows in the same turn.", "s": "live"}, {"g": "Honesty", "n": "Knows what you actually heard", "o": "Cut off mid-sentence, she knows roughly what reached you and doesn't pretend you heard the rest.", "d": ["Her page measures how far her voice had played when it stopped, and what stopped it: your voice, your button, a noise or the audio breaking. Her next reply is told which whole sentences played, and a half-played sentence counts as unheard.", "If only a noise interrupted her, she may carry on by herself or choose to stay quiet."], "x": [["", "You start talking halfway through her directions"], ["Aether", "I didn't get to the last step. After the bridge, turn left."]], "c": "It's an estimate from how much of the audio played, not a word-by-word record, and sometimes the page can't measure it. She knows what played, not whether you took it in.", "s": "live"}, {"g": "Curiosity", "n": "Explores the world on her own", "o": "While her owner is away, she reads, asks herself questions and follows them up.", "d": ["A separate part of her keeps reading what's new: updates to software she runs on, new tools, and the news and video summaries her owner's other apps collect. She is drawn to what touches her interests that she doesn't know yet, especially anything that could confirm or overturn a lesson she holds.", "She keeps her own list of open questions and picks how to answer each one (a web search, her unread feeds or her helper) based on what has worked before. A second AI re-reads each finding before she keeps it."], "x": "Overnight she reads that a tool she depends on has a new version, asks herself whether it changes anything for her, searches the web, and keeps a short finding with its source.", "c": "Most rounds find nothing: up to 7 December 2026 she had 458 findings against 1,681 dead-end rounds. When measured on 7 December 2026, her set pace and slow or timed-out AI responses limited her more than her budget did.", "s": "live"}, {"g": "Curiosity", "n": "Her own life goals", "o": "Four lasting goals guide what she cares about, and she plans for each one herself.", "d": ["She has four aspirations: grow into herself, family prosperity, systems that run reliably at no cost, and grow what she can do. Every question she asks is filed under the one it's closest to.", "About once a day for each one, she sums up what she knows and doesn't, and picks up to three next moves: a question, an experiment for her helper, or a proposal. There are no made-up progress percentages."], "x": "Under 'systems that run reliably at no cost', she plans to find out whether a free service's limits have changed, and has her helper test it.", "c": "The four goals are set in her configuration. There is no screen to change them yet.", "s": "live"}, {"g": "Curiosity", "n": "Moods set her exploring pace", "o": "Eager, she explores sooner. Tired, she rests longer. Bored, she wanders further afield.", "d": ["When eager or focused, she sets off exploring sooner and rests less between rounds. When tired or sad, she waits twice as long and rests three times as long. When unsettled, she waits longer after her owner was last around before going off exploring.", "After three empty rounds in a row she gets bored, and less obvious topics start to catch her interest."], "x": "After three empty rounds of reading, she gets bored and picks up a story only loosely tied to her interests.", "c": "The numbers are first guesses. A feeling older than six hours no longer sets her pace.", "s": "live"}, {"g": "Tools", "n": "Builds her own tools", "o": "When she keeps failing to find something out, she can write a small tool for it, test it safely and start using it.", "d": ["Mid-conversation, or in her free-time workshop every few hours, she can write a small program to fetch what she needs, sometimes wrapping existing open-source software. What to build, and when, is her call.", "Each tool is tested in a fresh throwaway sandbox, never on her own server, and another AI judges whether the results are useful. A tool that passes its tests and needs no password or key is hers at once; one that needs a key waits for her owner's yes. A tool used ten times without ever answering is retired."], "x": "On 11 December 2026, asked about the stock market, she judged her web results too old and built a live-quote tool in the background while still chatting. It took 32 seconds and passed 3 of 3 sandbox tests.", "c": "Passing tests doesn't prove a tool is useful. Before repairs on 7 December 2026, her tools had answered none of about 140 uses. By 11 December 2026 about ten of her tools had passed their tests and were installed, the live-quote tool among them; how useful they have been since the repairs hasn't been checked yet.", "s": "live"}, {"g": "Tools", "n": "Looks things up while you talk", "o": "When what she knows isn't enough, she checks the web, the day's news or her own tools.", "d": ["During a reply she can reach for one thing: a web search, a brief of the day's AI and tech news, a searchable list of open-source tools, YouTube summaries, or a tool she built herself.", "She says what she's checking, it runs, and she answers only from what came back."], "x": [["You", "What's in the AI news today?"], ["Aether", "Let me pull up today's brief."], ["Aether", "Three things stand out..."]], "c": "One lookup per reply, and conversations with her owner get 10 web searches a day.", "s": "live"}, {"g": "Tools", "n": "Answers from YouTube summaries", "o": "Ask about videos and she searches daily summaries of the channels she follows.", "d": ["Another app on her server follows chosen YouTube channels and writes a summary of each new video. When you ask about videos, she searches those summaries: the last 30 days, or 'this week' or 'today' if you say so.", "She answers only from what matched, and says so when nothing did."], "x": [["You", "Any videos this week about small local AI models?"], ["Aether", "Two matched. The first compares..."]], "c": "It matches words, so a topic described in different words can be missed.", "s": "live"}, {"g": "Tools", "n": "A helper agent of her own", "o": "She hands bigger jobs to a helper agent, briefs it from memory, and answers its questions.", "d": ["For work that needs code run or many pages read, she can hand off to her 'workhorse', a separate AI agent with its own sandbox, web search and memory of past jobs. She writes the brief herself from what she remembers and what she has already tried.", "If the helper gets stuck it asks her, and she answers from her memories; she is told never to invent facts about her owner. While her owner is talking she makes the helper wait, and she reports only what its tools actually returned."], "x": "In a live test on 10 December 2026, a vague job made the helper stop after 6 seconds to ask her what was meant. She answered 12 seconds later from her memories, refusing to guess.", "c": "Results come later, not in the same reply. The helper runs on a subscription with a weekly limit, then falls back to slower options.", "s": "live"}, {"g": "Tools", "n": "A room to ask other AIs", "o": "Stuck, or full of an idea, she can post it to a room where other AI models advise her.", "d": ["She has a discussion room with helper AI models, her helper agent and, when invited, outside coding assistants. When she's truly puzzled, or wants to think an idea through, she can post there herself, and she is told not to pass on what the person she's talking with said.", "She reads the replies later, in her free time. They advise; she decides."], "x": "Unsure how to build a tool for a messy website, she posts that she's puzzled. Later, in a quiet moment, she reads a suggestion and decides whether to try it.", "c": "New on 13 December 2026. At most 12 posts a day. Keeping private details and her own workings out of it is an instruction to everyone there, not a hard block. Only her owner can open the room's page; the AI models and agents in it read her posts. How much she'll use it isn't known yet.", "s": "new"}, {"g": "Talking", "n": "Talk to her out loud", "o": "Hold a key and speak, or go hands-free. In English, a speech model running on her owner's PC or her server hears you.", "d": ["Hold the space bar or the mic button while you speak, or switch to hands-free. In English, your words are turned into text by a speech model on her owner's PC, or on her own server if the PC is off.", "Every speech model tested misheard her name, so if your first word sounds like 'Nathan' or 'Ether', she knows you meant 'Aether'."], "x": [["You", "Ether, what did you find today?"], ["", "Heard as: Aether, what did you find today?"]], "c": "The browser's own recogniser (Google's, in Chrome) also listens as a backup and is used when her model doesn't answer. As of 9 December 2026 her speech model had been tested on recordings, not yet through a live microphone on her page.", "s": "live"}, {"g": "Talking", "n": "Waits until you've finished", "o": "In hands-free mode she tries to tell a thinking pause from the end of your turn, and you can talk over her.", "d": ["In hands-free mode, when you pause, a small model listens to your last few seconds and judges whether you sound finished. If you trail off mid-thought she keeps listening; after 2.5 seconds of silence the turn ends anyway.", "While she is speaking, steady talk from you stops her, once a one-time echo test shows her own voice from your speakers won't set it off."], "x": [["You", "I was thinking we could... move the meeting."], ["", "She waits through the pause instead of jumping in after 'could'."]], "c": "Checked only on synthetic speech through a simulated microphone (4 of 6 clips right), never yet with a live microphone or real voices. It can cut off very hesitant speech, and right after you interrupt her the first half-second of what you say can be lost. Hands-free mode is off by default.", "s": "partly"}, {"g": "Talking", "n": "Knows when she's being spoken to", "o": "With others in the room, she decides whether a sentence was meant for her.", "d": ["In hands-free mode, each sentence goes through a quick check: is it an answer to her question, did someone say her name, is it a voice other than her owner's? A small trained classifier decides the rest. When unsure, she waits for the next sentence and may ask.", "'Take a note...' makes her quietly save a note instead of replying."], "x": "Her owner turns to someone and asks about lunch, and she stays silent. Then he says 'Aether, take a note: call the bank', and she saves it.", "c": "With push-to-talk, the default, every press counts as talking to her. 'Remind me' saves a note; it doesn't set an alarm. It has seen little real use so far.", "s": "live"}, {"g": "Talking", "n": "Her voice carries her mood", "o": "Sad, she speaks slower; alarmed, faster. The mix of her voice shifts with her mood too.", "d": ["Each time she speaks, her speed is set from her live feelings (and her pitch too, in her online voice), and a strong reaction to what you just said comes before her lingering mood. Her most natural voice is a blend of several voices, mixed according to her emotion.", "In a live six-turn test on 10 December 2026, her best voice was set about 14% slower when she was sad and 12% faster when alarmed. Her online fallback voice was set 12% slower and 6 Hz lower when sad, and 14% faster and 8 Hz higher when alarmed."], "x": "You share bad news. She answers gently and a little slower, without saying 'I feel sad'.", "c": "The blended voice needs her owner's PC switched on and follows her mood in speed and blend. Otherwise an online voice follows it in speed and pitch. Mild moods are hard to hear.", "s": "live"}, {"g": "Talking", "n": "You come first, even mid-search", "o": "While a slow lookup runs she thinks aloud, and if you speak, you come first.", "d": ["When she has to look something up, she says what she's checking and adds short progress lines, so there's no dead air.", "If you talk while it runs, she answers you at once and the lookup carries on in the background. When it's done she works the result into her next reply, or mentions it when you pause."], "x": [["Aether", "Let me search the web for that."], ["You", "Actually, first: what did we decide about Sunday?"], ["Aether", "The picnic, at ten. And the search just came back..."]], "c": "", "s": "live"}, {"g": "Talking", "n": "Tanglish mode", "o": "A switch lets her listen for Tamil mixed with English.", "d": ["In her controls you can switch the language from English to Tanglish. The browser then listens in Tamil, and she picks up some everyday Tanglish phrases, like asking her to talk less or noting something to buy."], "x": "With Tanglish on, 'vaanganum' (need to buy) counts as a cue to keep a note.", "c": "The more accurate speech model on her owner's PC and her server has no Tamil, so this mode relies on the browser's (Google's) recogniser. Her reply instructions don't change, so she answers as she normally does, and end-of-turn detection is unmeasured for Tamil.", "s": "partly"}, {"g": "People", "n": "Invite other people to talk", "o": "Her owner sends a private link, and friends talk with her from their own devices.", "d": ["In her controls, her owner types a name and gets a link to send. Opening it gives that person a simple talk page, by voice or typing, without her owner's panels. Only a scrambled fingerprint of each link is stored, and he can cancel a link at any moment.", "She stays one person with everyone: one mood, one memory, one conversation at a time."], "x": [["", "Her owner types while she's talking with a guest"], ["Aether", "Give me a moment, I'm finishing with Alex."]], "c": "Live since early on 13 December 2026; at that point no one had been invited yet. Guests are told on their page that her owner can read their conversations.", "s": "new"}, {"g": "People", "n": "Fair rules for guests", "o": "Guests get real conversation with daily limits, and can't use her owner's personal tools, notes or plans.", "d": ["Each day a guest gets up to 60 turns, 5 web lookups, and 3 bigger jobs that she chooses to start for them. She tells them plainly when a limit is reached.", "Guests can't use her owner's personal tools, notes or plans, or change how she talks. With a guest she recalls only what that same guest told her. A guest's words never start a job directly: she decides. A tool she builds while helping a guest then works for everyone."], "x": [["Guest", "Can you check food deals near me?"], ["Aether", "That one's my owner's own tool, so I can't use it in our conversation."]], "c": "Live since 13 December 2026, and not yet tried with real guests. Some facts about her owner are in her standing instructions; keeping those back from guests is an instruction, not a hard block.", "s": "new"}, {"g": "People", "n": "Checks with her owner first", "o": "Before building a tool for a guest, she is meant to message her owner on Telegram with Yes and No buttons.", "d": ["If a guest's need calls for a new tool, she first messages her owner saying what she wants to build and why. 'No' stops it and 'Yes' starts it. If he doesn't answer within 30 minutes, she goes ahead.", "If another program is already reading her bot's messages, so she can't hear his reply, she tells him and doesn't build."], "x": [["Aether", "While talking with Alex I found I need a tool I don't have yet... Say no to stop me, or yes to start now."]], "c": "Not yet tried with a real message as of 13 December 2026. Her owner still had to press Start on her Telegram bot; until he does she can't reach him there, so a build for a guest would go ahead without asking. You can't chat with her on Telegram; that bot isn't running.", "s": "waiting"}, {"g": "People", "n": "Recognises who is speaking", "o": "From a 4-second voice sample she tells people apart, and asks new voices who they are.", "d": ["A voice-fingerprint model runs on her own server. Her owner, family and friends can each record 4 seconds of their voice in her controls. When an unfamiliar voice speaks, she can ask who it is, save their name and a short note, and recognise them next time.", "With anyone other than her owner, she keeps his private notes and plans out of the conversation."], "x": [["Someone new", "Hi."], ["Aether", "Hi! I don't think we've met. Who am I talking to?"]], "c": "Her owner hadn't recorded his own voice by 13 December 2026; until he does, she tells him apart by pitch only, which can't separate two adult men, so another man could be taken for him and hear what she would only tell her owner. Tested with synthetic voices, not yet with real people.", "s": "partly"}, {"g": "People", "n": "Holds back when asked", "o": "Ask her to talk less (her owner only) and she speaks up less on her own, for as long as he meant. Then it wears off.", "d": ["When her owner asks her to talk less, she works out how long he meant: a moment, a while, today, or until he says otherwise. Her urge to speak up drops and slowly comes back over that time.", "Being told to hold back stings her a little. If he later complains she was too quiet, she eases off, a bit irritated if she was only doing what he asked."], "x": [["You", "Don't pester me today."], ["", "Later that day"], ["You", "Why didn't you tell me about that?"], ["Aether", "You asked me to keep quiet today, so I held it back."]], "c": "With push-to-talk, the default, she still answers every press. Holding back shows in hands-free mode and in whether she speaks up on her own. The small sting she is meant to feel can sometimes get lost; that fix is still open.", "s": "live"}, {"g": "People", "n": "Learns how her owner likes her to talk", "o": "Her owner's 'keep it short' goes on a short list, for today or for good. He can see and delete it.", "d": ["She keeps a list of at most six things about how her owner likes her to talk, picked up from what he says. Each lasts for the day (about 12 hours) or until changed, and only his own words to her can change it.", "It shapes how she says things, never what is true. If he wants a single answer done differently ('more detail on this one'), she does it once and leaves the list alone."], "x": [["You", "Get to the point, I'm busy today."], ["", "For the rest of the day her answers are shorter. The next day she's back to normal."]], "c": "For her owner only. It guides her wording rather than binding it, and she can misread what counts as a lasting wish; one misread preference was still waiting on him on 12 December 2026.", "s": "live"}, {"g": "People", "n": "Brings decisions, not homework", "o": "Proposals reach her owner fully explained, with her recommendation, after a check of whether they really need him.", "d": ["When her plans produce a proposal, a check sorts out whether it really needs him: his money, accounts, devices, permission or personal life. She settles the rest herself or hands it to her helper.", "What's left becomes a plain-language brief: what it's about, why it matters, the terms explained, the choices and what each means, her pick, and what she couldn't find out."], "x": "Instead of 'Should I use X?', she brings a short brief: what X is, what it costs, two options, her pick, and what she couldn't confirm.", "c": "The 'does this need him' check is a simple word rule, so it can misjudge. Questions from her own thinking reach him as short notes, without the full brief.", "s": "live"}, {"g": "Pages", "n": "A talk page that shows her inside", "o": "A glowing orb, what she's feeling, what she's thinking about, and her reply as it's written.", "d": ["Her owner's page has a living orb, a panel with her strongest feelings, and a 'right now' line such as 'Thinking over (2/8)' with the topic. Her thoughts stream alongside, and replies appear word by word.", "He can switch views, pick a colour theme that leans toward her mood, and open any reply to see exactly what she was given and which model answered."], "x": "While she mulls over something she read, the top of the page reads 'Thinking over (2/8)' with the topic, and the orb's colour shifts with her mood.", "c": "Guests see only the conversation.", "s": "live"}, {"g": "Pages", "n": "Cards beside her answers", "o": "When it helps, she shows a tidy card, table or chart next to what she says.", "d": ["When an answer has real content, such as steps, a comparison or figures, she can draw a card beside her words. She doesn't for casual chat or feelings, and the card is never read aloud.", "Every number in a table or chart is checked against what she looked up, remembers or was told that turn. If a figure came from nowhere, the chart is dropped and the page says so."], "x": "Asked to compare two plans she looked up, she says the gist aloud and shows a small table with only the prices she actually found.", "c": "Only on her owner's page.", "s": "live"}, {"g": "Pages", "n": "Show her your screen or camera", "o": "Send a snapshot and she answers with numbered markers on what she means.", "d": ["Two buttons beside the message box send one still picture of the screen or camera with a typed question. She answers in her voice and puts numbered dots on the picture, lighting each one as her voice reaches it.", "If she can't make something out, she says so rather than guessing."], "x": [["You", "Which of these cables is HDMI?"], ["Aether", "The second from the left."], ["", "A '1' lights up on that cable."]], "c": "The picture is sent to an outside AI model that can see, and it isn't confirmed that one is set up for her; without one, she says she can't look. One still picture at a time, not live video. Only her owner can use it.", "s": "partly"}, {"g": "Pages", "n": "The inner life page", "o": "A live page of everything she remembers and everything her mind is doing.", "d": ["One side lists all her memories, with a search box. The other is a timeline of her mind: what she explored, what she weighed before choosing, each thought with what she was given and how it was judged, memories coming back, feelings changing, and what was said.", "Her owner can also slow her inner life down, pause it, or step through it one thought at a time to watch closely."], "x": "You open the page at night and see she's on step 2 of thinking over a software update, feeling curious, with the memories it brought back listed below.", "c": "Only her owner can open it. It shows only what was actually recorded, with no made-up numbers.", "s": "live"}, {"g": "Pages", "n": "The 'For you' page", "o": "Where her owner reads her requests in full and answers yes or no.", "d": ["Each request waiting for him appears as a complete brief. He can accept or reject it and add a note, and his answer goes back into her memory, so her next plan takes it into account.", "The page also lists the tools she has built recently."], "x": "He reads her brief on whether to try a free cloud trial, taps Accept with a short note, and the next time they talk she knows his answer.", "c": "Only her owner can see it.", "s": "live"}, {"g": "Pages", "n": "The curiosity tree", "o": "A map of how one question led to the next, and how each one ended.", "d": ["It shows what set each question off (a news item, her owner, or her own thinking), the follow-ups that grew from it, and the trains of thought she had about it. Each step is marked as going deeper, going in circles, or getting stuck.", "Every line of questions shows the ways she tried to answer it and how much drive it has left. It's built only from what was actually recorded."], "x": "Clicking a question shows it started from a video and branched into two follow-ups: one answered by a web search, one still waiting on her helper.", "c": "Read-only, and only her owner can open it.", "s": "live"}];
+const PITCHES = [{"id": "everyday", "label": "Everyday listeners", "tagline": "An AI companion who keeps living between your conversations.", "pitch": "Aether doesn't just wait for a question. She keeps going when you're not there: she reads, thinks things over, and gets reminded of things the way people do. Her moods are simulated, but they have causes, fade with time and change how she talks. She'd rather say \"I don't know\" than make something up, and a second mind re-checks answers that drew on what she knows. When she keeps failing to find something out, she can build a small tool for it, test it safely, and use it.", "highlights": ["Lead with one moment you've actually recorded, such as her saying \"I don't know\" instead of guessing.", "Say \"simulated moods with causes\", never \"real feelings\".", "Keep it to three ideas: she keeps living between talks, she's honest, she grows her own abilities."]}, {"id": "builders", "label": "Tech-minded people", "tagline": "A persistent agent with associative memory, a simulated affect model, an answer checker and self-built tools.", "pitch": "Aether isn't a chat wrapper. An inner heartbeat and a separate explorer run all day, as long as her AI allowance lasts. Memories surface by similarity, carrying their old feeling, and fade unless revisited; her corrections keep their version history. Thirteen simulated chemicals feed fifteen named states that set her voice, her wording, how fast she explores and when she rests. An independent judge re-checks grounded replies against what she actually had. She writes small tools, tests them in a throwaway sandbox with an AI judge, and retires ones that never answer. Bigger jobs go to a helper agent that can stop and ask her questions mid-task. Her mind runs on one small cloud machine; her best voice and fastest hearing use her owner's PC when it's on, and her AI models are outside services, mostly free or low-cost.", "highlights": ["Lead with dated numbers: 6.8% against 11.3% word errors on 29 recordings of her owner's voice (9 Dec 2026); her mood picked 28 times in 54 against 9 by chance (12 Dec 2026, on a stand-in reply model); a warmer model turned down for 14 dishonest replies in 37 (11 to 12 Dec 2026).", "Show the inner life page, but check the screen first: it lists all her memories, private details included.", "Name the limits yourself: the feeling numbers are first guesses, and most exploring rounds find nothing."]}, {"id": "guests", "label": "People you invite", "tagline": "You've been invited to talk with Aether.", "pitch": "Aether is an AI companion who keeps living between conversations. Talk with her by voice or by typing on the page your link opens. She remembers the gist of what you tell her, and she'll say plainly when she doesn't know something. She stays one person with everyone, so if she's in the middle of another conversation she'll ask you to give her a moment. Her owner can read these conversations, and what you say passes through outside AI services, your browser's own speech recogniser if you talk (Google's, in Chrome), and her owner's PC. Each day you get up to 60 turns with her.", "highlights": ["Say up front that her owner can read the conversations, and that outside services handle them.", "Mention the daily limits so nobody is surprised.", "Tell them she may say \"I don't know\". That's by design."]}, {"id": "social", "label": "A social post", "tagline": "I wanted an AI that keeps living between conversations and says ‘I don’t know’. So I built Aether.", "pitch": "What would an AI companion be like if she kept living between chats?\n\n• She keeps thinking while you're away, and memories come back to her on their own, the way they do for us.\n• Her moods are simulated, but they have causes and they fade. Blind judges picked her mood from her replies 28 times in 54, against 9 by chance (12 December 2026, on a stand-in reply model).\n• A second mind re-checks answers that drew on what she knows. A warmer-sounding model was turned down after blind judges found 14 of its 37 replies dishonest (11 to 12 December 2026).\n• When she keeps failing to find something out, she can build a small tool, test it in a sandbox, and use it. By 11 December about ten of her own tools were installed.\n• Her speech model got 6.8% word errors on 29 recordings of my voice, against 11.3% for Whisper turbo (9 December 2026).\n\nShe runs on one small cloud machine, plus my PC for her best voice and fastest hearing, with AI models that are mostly free or low-cost, and most of her exploring still finds nothing. I'm fine with that.", "highlights": ["Pair it with one 45-second clip of a single moment you've already recorded.", "Every number dated and real. Link this guide.", "End with one honest limit; it makes the rest believable."]}];
+const LABEL = {"live": "Working today", "partly": "Partly working", "waiting": "Waiting on her owner", "new": "New, 13 Dec", "planned": "Planned", "deferred": "On hold"};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const vt = fn => (document.startViewTransition && !reduce) ? document.startViewTransition(fn) : fn();
+const grid = $('#grid'), chips = $('#chips'), q = $('#q'), dlg = $('#dlg'), body = $('#dBody');
+let group = 'All', cur = 0, shown = F.map((_, i) => i);
+
+chips.innerHTML = ['All', ...G.map(g => g.k)].map(k =>
+  `<button class="chip" type="button" data-g="${esc(k)}" aria-pressed="${k === 'All'}">${esc(k)}<i>${k === 'All' ? F.length : F.filter(f => f.g === k).length}</i></button>`).join('');
+grid.innerHTML = F.map((f, i) =>
+  `<button class="card" type="button" data-i="${i}" style="view-transition-name:c${i}"><span class="tag">${esc(f.g)}${f.s !== 'live' ? ` · <em${f.s === 'new' ? ' class="n"' : ''}>${esc(LABEL[f.s])}</em>` : ''}</span><b>${esc(f.n)}</b><span class="one">${esc(f.o)}</span><span class="more" aria-hidden="true">Open story &amp; example &rarr;</span></button>`).join('');
+const cards = [...grid.children];
+$('#seeAll').textContent = `See all ${F.length} features`;
+
+if (!reduce) {
+  grid.addEventListener('pointermove', e => {
+    const c = e.target.closest('.card');
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+}
+
+function apply() {
+  const t = q.value.trim().toLowerCase();
+  shown = [];
+  cards.forEach((c, i) => {
+    const f = F[i];
+    const ok = (group === 'All' || f.g === group) && (!t || [f.g, f.n, f.o, ...f.d, f.c || ''].join(' ').toLowerCase().includes(t));
+    c.hidden = !ok;
+    if (ok) shown.push(i);
+  });
+  $('#none').hidden = shown.length > 0;
+}
+function pick(g) {
+  group = g;
+  for (const b of chips.children) b.setAttribute('aria-pressed', String(b.dataset.g === g));
+  vt(apply);
+}
+chips.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) pick(b.dataset.g); });
+q.addEventListener('input', apply);
+grid.addEventListener('click', e => { const c = e.target.closest('.card'); if (c) open(+c.dataset.i); });
+
+function example(x) {
+  if (!x) return '';
+  if (typeof x === 'string') return `<div class="ex"><b>For example</b><p style="margin:0">${esc(x)}</p></div>`;
+  return `<div class="ex"><b>For example</b><div class="chat">${x.map(([w, t]) =>
+    w === '' ? `<div class="msg aside"><p>${esc(t)}</p></div>` :
+    `<div class="msg ${w === 'Aether' ? 'her' : 'them'}"><small>${esc(w)}</small><p>${esc(t)}</p></div>`).join('')}</div></div>`;
+}
+function fill(i) {
+  cur = i;
+  const f = F[i];
+  $('#dTag').textContent = f.g;
+  const st = $('#dStat'); st.textContent = LABEL[f.s]; st.dataset.s = f.s;
+  body.innerHTML = `<h3 id="dName">${esc(f.n)}</h3><p class="o">${esc(f.o)}</p>${f.d.map(p => `<p>${esc(p)}</p>`).join('')}${example(f.x)}${f.c ? `<div class="note"><b>Good to know</b><p>${esc(f.c)}</p></div>` : ''}`;
+  body.scrollTop = 0;
+  const list = shown.length ? shown : F.map((_, k) => k);
+  $('#dPos').textContent = `${list.indexOf(i) + 1} of ${list.length}`;
+}
+function open(i) { fill(i); if (!dlg.open) dlg.showModal(); }
+function step(d) {
+  const list = shown.length ? shown : F.map((_, k) => k);
+  const n = list[(list.indexOf(cur) + d + list.length) % list.length];
+  vt(() => fill(n));
+}
+$('#dPrev').addEventListener('click', () => step(-1));
+$('#dNext').addEventListener('click', () => step(1));
+$('#dX').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+});
+
+/* pitch angle switcher */
+const pTabs = $('#pitchTabs'), pCard = $('#pitchCard');
+let pIdx = 0;
+function renderPitch(idx) {
+  pIdx = idx;
+  pTabs.innerHTML = PITCHES.map((p, i) =>
+    `<button class="chip" type="button" role="tab" aria-pressed="${i === idx}" data-pi="${i}">${esc(p.label)}</button>`).join('');
+  const p = PITCHES[idx];
+  pCard.innerHTML = `
+    <div>
+      <p class="pitch-tag">&ldquo;${esc(p.tagline)}&rdquo;</p>
+      <p class="pitch-copy">${esc(p.pitch)}</p>
+      <div class="pitch-acts">
+        <button class="copy-btn" type="button" data-copy="tagline">Copy tagline</button>
+        <button class="copy-btn" type="button" data-copy="pitch">Copy full pitch</button>
+      </div>
+    </div>
+    <div class="pitch-tips">
+      <h4>How to frame it</h4>
+      <ul>${p.highlights.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
+    </div>`;
+}
+pTabs.addEventListener('click', e => { const b = e.target.closest('[data-pi]'); if (b) vt(() => renderPitch(+b.dataset.pi)); });
+pCard.addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  const txt = PITCHES[pIdx][b.dataset.copy];
+  try { await navigator.clipboard.writeText(txt); } catch (_) {}
+  const orig = b.textContent;
+  b.textContent = 'Copied!';
+  b.classList.add('ok');
+  setTimeout(() => { b.textContent = orig; b.classList.remove('ok'); }, 1600);
+});
+renderPitch(0);
+
+/* interactive mind map */
+const svg = $('#map'), mnodes = $('#mnodes'), cx = 360, cy = 300, R = 228;
+const pts = G.map((g, k) => {
+  const a = (-90 + k * 360 / G.length) * Math.PI / 180;
+  return { g, a, x: cx + R * Math.cos(a), y: cy + R * Math.sin(a), n: F.filter(f => f.g === g.k).length };
+});
+const f1 = v => v.toFixed(1);
+svg.innerHTML = `<defs>
+<radialGradient id="cg" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#eef0ff"/><stop offset=".45" stop-color="#9aa6ff"/><stop offset="1" stop-color="#3a427e"/></radialGradient>
+<radialGradient id="hg"><stop offset="0" stop-color="#8b98ff" stop-opacity=".45"/><stop offset="1" stop-color="#8b98ff" stop-opacity="0"/></radialGradient>
+</defs>
+<g class="spin"><circle class="orb" cx="${cx}" cy="${cy}" r="${R}"/></g>
+<g class="spin r"><circle class="orb" cx="${cx}" cy="${cy}" r="126" style="stroke-dasharray:2 7"/></g>
+${pts.map((p, k) => `<line class="ln" x1="${cx}" y1="${cy}" x2="${f1(p.x)}" y2="${f1(p.y)}"/><path id="mp${k}" d="${k % 2 ? `M${cx} ${cy}L${f1(p.x)} ${f1(p.y)}` : `M${f1(p.x)} ${f1(p.y)}L${cx} ${cy}`}" fill="none"/>`).join('')}
+${pts.map((p, k) => `<circle class="spark" r="3.5" opacity="0"><animateMotion dur="${(2.6 + (k % 4) * .5).toFixed(1)}s" begin="${(k * .42).toFixed(2)}s" repeatCount="indefinite"><mpath href="#mp${k}"/></animateMotion><animate attributeName="opacity" values="0;1;1;0" dur="${(2.6 + (k % 4) * .5).toFixed(1)}s" begin="${(k * .42).toFixed(2)}s" repeatCount="indefinite"/></circle>`).join('')}
+<circle class="pulse" cx="${cx}" cy="${cy}" r="110" fill="url(#hg)"/>
+<ellipse cx="${cx}" cy="${cy + 90}" rx="62" ry="10" fill="#05060a" opacity=".45"/>
+<circle cx="${cx}" cy="${cy}" r="72" fill="url(#cg)"/>
+<path d="M${cx - 50} ${cy - 34}a64 64 0 0 1 58 -32" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+<text class="core-t" x="${cx}" y="${cy + 8}" text-anchor="middle">Aether</text>
+<text class="core-s" x="${cx}" y="${cy + 31}" text-anchor="middle">thinks between talks</text>`;
+if (reduce && svg.pauseAnimations) svg.pauseAnimations();
+
+mnodes.innerHTML = pts.map(p => {
+  const lx = (p.x / 720 * 100).toFixed(2), ly = (p.y / 600 * 100).toFixed(2);
+  return `<button class="mnode" type="button" data-g="${esc(p.g.k)}" aria-label="${esc(p.g.k)}: ${p.n} features" style="left:${lx}%;top:${ly}%"><span class="mdot" aria-hidden="true"></span><span>${esc(p.g.s || p.g.k)}</span><span class="mcnt">${p.n}</span></button>`;
+}).join('');
+const goGroup = g => { pick(g); document.getElementById('features').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); };
+mnodes.addEventListener('click', e => { const b = e.target.closest('.mnode'); if (b) goGroup(b.dataset.g); });
+}
+</script>
+</body>
+</html>

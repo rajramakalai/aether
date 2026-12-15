@@ -1,0 +1,91 @@
+{
+  "_doc": "Which models serve each part of Aether's mind. Each route is an ordered list of provider:model refs, tried in turn; a role may also name another route. Without a \"default\" entry the cascade from config.py is used. Providers built in: omniroute, groq, nvidia, mistral, gemini, openrouter, cerebras, ollama. Add or override one under providers: {\"name\": {\"url\": \"https://.../v1/chat/completions\", \"key_env\": \"NAME_API_KEY\"}} or {\"keyless\": true} for a local server. Changes apply without a restart.",
+  "_note": "Public default routing configuration. Entries prefixed with omniroute: are example combos for an OpenAI-compatible gateway (set OMNIROUTE_URL and OMNIROUTE_API_KEY in Aether/.env) and should be mapped to models your gateway serves. Direct provider entries (groq, nvidia, mistral, gemini) read their API keys from environment variables. Paid/subscription routes and private ops notes were removed from this copy.",
+  "providers": {
+    "gemini": {
+      "timeout": 60
+    }
+  },
+  "routes": {
+    "default": [
+      "groq:qwen/qwen3.8-27b",
+      "nvidia:nvidia/nemotron-3.5-bolt-e4b",
+      "omniroute:auto/smart",
+      "mistral:open-mistral-nemo",
+      "omniroute:auto/qwen",
+      "mistral:ministral-8b-latest",
+      "groq:allam-2-7b"
+    ],
+    "background": [
+      "omniroute:free-models",
+      "omniroute:auto/smart",
+      "omniroute:auto/reasoning",
+      "mistral:open-mistral-nemo",
+      "nvidia:nvidia/nemotron-3.5-bolt-e4b",
+      "groq:qwen/qwen3.8-27b"
+    ],
+    "forebrain": [
+      "groq:qwen/qwen3.8-27b",
+      "groq:openai/gpt-oss-20b",
+      "nvidia:nvidia/nemotron-3.5-bolt-e4b",
+      "omniroute:auto/smart",
+      "mistral:open-mistral-nemo",
+      "omniroute:auto/qwen",
+      "mistral:ministral-8b-latest",
+      "groq:allam-2-7b"
+    ],
+    "decision": "default",
+    "validator": "default",
+    "thought": [
+      "omniroute:aether-thought",
+      "mistral:open-mistral-nemo",
+      "nvidia:nvidia/nemotron-3.5-bolt-e4b",
+      "groq:qwen/qwen3.8-27b"
+    ],
+    "summarizer": [
+      "omniroute:aether-summary",
+      "mistral:open-mistral-nemo",
+      "nvidia:nvidia/nemotron-3.5-bolt-e4b",
+      "groq:qwen/qwen3.8-27b"
+    ],
+    "explorer": [
+      "omniroute:aether-explore",
+      "mistral:open-mistral-nemo",
+      "nvidia:nvidia/nemotron-3.5-bolt-e4b",
+      "groq:qwen/qwen3.8-27b"
+    ],
+    "introspection": [
+      "omniroute:free-models",
+      "omniroute:auto/smart",
+      "omniroute:auto/reasoning",
+      "mistral:open-mistral-nemo",
+      "nvidia:nvidia/nemotron-3.5-bolt-e4b",
+      "groq:qwen/qwen3.8-27b"
+    ],
+    "tracker": "gate",
+    "gate": [
+      "groq:qwen/qwen3.8-27b",
+      "nvidia:nvidia/nemotron-3.5-bolt-e4b",
+      "omniroute:auto/fast"
+    ],
+    "hunch": [
+      "groq:allam-2-7b",
+      "nvidia:nvidia/nemotron-3.5-bolt-e4b"
+    ],
+    "judge": [
+      "groq:qwen/qwen3.8-27b",
+      "nvidia:nvidia/nemotron-3.5-bolt-e4b",
+      "mistral:ministral-8b-latest"
+    ],
+    "verifier": [
+      "omniroute:gemini/gemini-3-flash-preview",
+      "omniroute:gemini/gemini-3.6-flash",
+      "omniroute:gemini/gemini-3.8-flash",
+      "omniroute:free-models"
+    ],
+    "point": [
+      "omniroute:gemini/gemini-3-flash-preview",
+      "gemini:gemini-3-flash-preview"
+    ]
+  }
+}

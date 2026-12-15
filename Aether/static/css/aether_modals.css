@@ -1,0 +1,201 @@
+/* The cockpit's popups: turn trace (LLM, decision model, state of mind), thought inspector, memory. */
+
+/* Code stays dark on the light theme, as in an editor; what the client generates inside assumes a dark ground. */
+[data-theme="paper"] .thought-modal-backdrop {
+    --ink: #14151b; --ink-2: #1b1d25; --ink-3: #262933;
+    --hi: #eef0f6; --mid: #a9afbd; --dim: #777e8f; --tint-base: #dfe3ee;
+    --line: rgb(255 255 255 / 0.08); --line-2: rgb(255 255 255 / 0.15);
+    --wash: rgb(255 255 255 / 0.04); --wash-2: rgb(255 255 255 / 0.08);
+    --tint: color-mix(in oklab, var(--mood) 45%, #dfe3ee);
+    color-scheme: dark;
+}
+
+.cockpit .thought-modal-backdrop {
+    background: color-mix(in srgb, #05060a 62%, transparent) !important;
+    backdrop-filter: blur(14px) saturate(1.2) !important;
+    padding: clamp(0px, 1.6vw, 22px);
+    color: var(--hi);
+}
+.cockpit .thought-modal-backdrop.active { animation: modal-fade .28s ease both; }
+.cockpit .thought-modal-backdrop.active > * { animation: modal-rise .5s var(--ease) both; }
+@keyframes modal-fade { from { opacity: 0; } }
+@keyframes modal-rise { from { opacity: 0; transform: translateY(16px) scale(0.985); } }
+
+.trace-dialog, .cockpit .thought-modal-container, .cockpit .memory-dialog {
+    width: min(100%, 1680px) !important; max-width: none !important; min-width: 0 !important;
+    height: 100% !important; max-height: none !important; min-height: 0 !important;
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--ink) !important; border: 1px solid var(--line-2) !important; border-radius: 20px !important;
+    box-shadow: 0 30px 90px rgb(0 0 0 / 0.5) !important;
+    color: var(--hi);
+}
+
+.cockpit .btn-modal-close {
+    width: 32px; height: 32px; display: inline-grid; place-items: center; flex: none; padding: 0;
+    color: var(--mid); background: none !important; border: 0 !important; border-radius: 9px; cursor: pointer;
+    transition: color .2s, background .2s, transform .2s var(--ease); box-shadow: none;
+}
+.cockpit .btn-modal-close:hover { color: var(--hi); background: var(--wash-2) !important; transform: none; }
+
+/* ---- Turn trace ---- */
+.trace-head { flex: none; display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 12px 16px 8px; }
+.trace-head h2 { font-family: var(--voice); font-weight: 500; font-size: 1.4rem; margin: 0; color: var(--hi); letter-spacing: -0.01em; }
+.trace-step { color: var(--mid); font-size: 0.92em; min-width: 0; }
+.trace-step strong { color: inherit; font-weight: 400; }
+.trace-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-width: 0; }
+.trace-meta .badge {
+    font-family: var(--mono); font-weight: 400; font-size: 0.78em; padding: 2px 8px; border-radius: 7px;
+    color: var(--mid); background: var(--wash); border: 1px solid var(--line); white-space: nowrap; max-width: 34ch; overflow: hidden; text-overflow: ellipsis;
+}
+.trace-actions { margin-left: auto; display: flex; align-items: center; gap: 2px; flex: none; }
+.trace-actions .label { color: var(--dim); font-size: 0.82em; margin: 0 4px 0 8px; }
+.trace-actions button:not(.btn-modal-close) {
+    font: inherit; font-size: 0.84em; color: var(--mid); background: none; border: 0; border-radius: 8px; padding: 5px 8px; cursor: pointer;
+    display: inline-flex; gap: 6px; align-items: center; transition: color .2s, background .2s;
+}
+.trace-actions button:not(.btn-modal-close):hover { color: var(--hi); background: var(--wash-2); }
+
+/* The three stages of a turn, in order */
+.trace-tabs { flex: none; display: flex; gap: 4px; padding: 2px 16px 10px; overflow-x: auto; scrollbar-width: none; }
+.trace-tabs::-webkit-scrollbar { display: none; }
+.cockpit .cockpit-tab-btn {
+    flex: 1 1 0; min-width: 190px; display: grid; grid-template-columns: auto 1fr; column-gap: 9px; align-items: center; text-align: left;
+    font: inherit; color: var(--mid); background: var(--wash); border: 1px solid transparent; border-radius: 12px; padding: 7px 12px; cursor: pointer;
+    box-shadow: none; transition: color .2s, background .25s, border-color .25s;
+}
+.cockpit .cockpit-tab-btn:hover { background: var(--wash-2); color: var(--hi); }
+.cockpit .cockpit-tab-btn.active { color: var(--hi); background: color-mix(in oklab, var(--mood) 18%, var(--ink-3)); border-color: color-mix(in oklab, var(--mood) 40%, transparent); box-shadow: none; }
+.trace-tab-num { grid-row: span 2; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 0.8em; background: var(--wash-2); color: var(--mid); }
+.cockpit-tab-btn.active .trace-tab-num { background: var(--tint); color: var(--ink); }
+.trace-tab-name { font-weight: 500; font-size: 0.95em; }
+.cockpit .cockpit-tab-btn .badge { font-family: var(--mono); font-weight: 400; font-size: 0.76em; color: var(--dim); background: none; border: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.cockpit-tab-btn.active .badge { color: var(--tint); }
+
+.trace-body { flex: 1; min-height: 0; padding: 0 16px 16px; display: flex; flex-direction: column; overflow: hidden; }
+.cockpit-tab-pane.trace-grid { height: 100%; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; overflow: hidden; animation: pane-in .4s var(--ease) both; }
+@keyframes pane-in { from { opacity: 0; transform: translateY(6px); } }
+.trace-col { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: hidden; }
+
+.trace-panel { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; transition: flex-grow .45s var(--ease); }
+.trace-panel.key { border-color: color-mix(in oklab, var(--mood) 42%, var(--line)); }
+.trace-panel.small { flex-grow: 0.55; }
+.trace-panel.big { flex-grow: 1.6; }
+.trace-panel.closed { flex: none; }
+.trace-panel.closed > :not(.trace-panel-head) { display: none; }
+.trace-panel-head {
+    flex: none; width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: none; border: 0; text-align: left;
+    font: inherit; color: var(--hi); cursor: pointer; transition: background .2s;
+}
+.trace-panel-head:hover { background: var(--wash); }
+.trace-panel-head::before { content: ''; width: 6px; height: 6px; border-right: 1.5px solid var(--dim); border-bottom: 1.5px solid var(--dim); transform: rotate(45deg); transition: transform .3s var(--ease); flex: none; margin: 0 2px; }
+.trace-panel.closed .trace-panel-head::before { transform: rotate(-45deg); }
+.trace-panel-title { font-weight: 500; font-size: 0.92em; }
+.trace-panel-title i { display: none; }
+.trace-panel-sub { margin-left: auto; color: var(--dim); font-size: 0.8em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.trace-panel-link { flex: none; font: inherit; font-size: 0.8em; color: var(--tint); background: none; border: 0; padding: 0 4px; cursor: pointer; }
+.trace-panel-link:hover { text-decoration: underline; }
+.trace-text {
+    flex: 1; min-height: 0; margin: 0; overflow: auto; padding: 4px 14px 12px; white-space: pre-wrap; overflow-wrap: anywhere;
+    font-family: var(--mono); font-size: 0.82em; line-height: 1.55; color: var(--mid); background: none;
+    scrollbar-width: thin; scrollbar-color: var(--ink-3) transparent;
+}
+.trace-text.spoken { font-family: var(--voice); font-size: 1.18em; line-height: 1.5; color: var(--hi); }
+.trace-text.verdict { color: var(--hi); }
+.trace-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 12px 10px; scrollbar-width: thin; scrollbar-color: var(--ink-3) transparent; }
+#callInspectEndocrineGauges { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; }
+#somInspectOptionsList { display: flex; flex-direction: column; gap: 6px; }
+#callInspectMemorySavedBox { flex: none; padding: 8px 12px; border-radius: 14px; background: color-mix(in oklab, var(--mood) 10%, var(--ink-2)); border: 1px solid var(--line); }
+.trace-saved-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 4px; font-weight: 500; font-size: 0.92em; }
+#callInspectMemActionBadge { font-size: 0.8em; color: var(--tint); }
+#callInspectMemDetails { font-family: var(--mono); font-size: 0.8em; color: var(--mid); line-height: 1.5; }
+
+/* ---- Thought inspector ---- */
+.cockpit .thought-modal-header { flex: none; background: none !important; border-bottom: 1px solid var(--line) !important; padding: 12px 16px !important; gap: 10px; flex-wrap: wrap; }
+.cockpit .thought-modal-title { gap: 10px; color: var(--hi); flex-wrap: wrap; }
+.cockpit .thought-modal-title > i { display: none; }
+.cockpit .thought-modal-title .title-text { font-family: var(--voice); font-weight: 500; font-size: 1.4rem; letter-spacing: -0.01em; }
+.cockpit .trace-count-pill { background: var(--wash) !important; border: 1px solid var(--line) !important; color: var(--mid) !important; border-radius: 7px; font-weight: 400; }
+.cockpit .search-box input, .cockpit .category-select { background: var(--ink-3) !important; border: 1px solid var(--line) !important; color: var(--hi) !important; border-radius: 9px !important; font: inherit; font-size: 0.9em; box-shadow: none !important; }
+.cockpit .search-box input:focus { border-color: color-mix(in oklab, var(--mood) 55%, var(--line)) !important; }
+.cockpit .btn-modal-action { background: none !important; border: 0 !important; color: var(--mid) !important; border-radius: 9px; }
+.cockpit .btn-modal-action:hover { background: var(--wash-2) !important; color: var(--hi) !important; }
+.cockpit .thought-modal-body { background: none !important; }
+.cockpit .thought-list-pane { background: none !important; border-right: 1px solid var(--line) !important; flex: 0 0 clamp(280px, 30%, 460px) !important; width: auto !important; }
+.cockpit .pane-header { background: none !important; border-bottom: 1px solid var(--line) !important; color: var(--dim) !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 0.86em !important; }
+.cockpit .pane-header .fa-list-ul { display: none; }
+.cockpit .stream-view-toggle { background: var(--wash) !important; border: 1px solid var(--line) !important; border-radius: 9px !important; }
+.cockpit .stream-mode-btn { background: none !important; color: var(--dim) !important; border: 0 !important; border-radius: 7px !important; }
+.cockpit .stream-mode-btn.active { background: color-mix(in oklab, var(--mood) 24%, var(--ink-3)) !important; color: var(--hi) !important; box-shadow: none !important; }
+.cockpit .thought-trace-list { padding: 8px !important; gap: 6px; scrollbar-width: thin; scrollbar-color: var(--ink-3) transparent; }
+.cockpit .thought-item-card {
+    background: none !important; border: 1px solid transparent !important; border-radius: 12px !important; box-shadow: none !important; transform: none !important;
+    transition: background .2s, border-color .2s; margin-bottom: 2px;
+}
+.cockpit .thought-item-card:hover { background: var(--wash) !important; }
+.cockpit .thought-item-card.active { background: color-mix(in oklab, var(--mood) 13%, var(--ink-2)) !important; border-color: color-mix(in oklab, var(--mood) 38%, transparent) !important; }
+.cockpit .category-badge { background: none !important; border: 0 !important; padding: 0 !important; color: var(--dim) !important; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.cockpit .thought-item-preview { color: var(--mid) !important; }
+.cockpit .thought-item-time, .cockpit .thought-item-footer { color: var(--dim) !important; }
+.cockpit .thought-detail-pane { background: none !important; scrollbar-width: thin; scrollbar-color: var(--ink-3) transparent; }
+.cockpit .detail-empty-state, .cockpit .trace-empty-state { color: var(--dim) !important; }
+.cockpit .detail-header-card { background: none !important; border: 0 !important; box-shadow: none !important; }
+.cockpit .detail-thought-title { font-family: var(--voice) !important; font-weight: 500 !important; font-size: 1.32em !important; line-height: 1.3 !important; color: var(--hi) !important; }
+.cockpit .detail-meta-item { color: var(--dim) !important; }
+.cockpit .detail-tab-btn { background: none !important; border: 0 !important; border-bottom: 2px solid transparent !important; color: var(--dim) !important; transition: color .2s, border-color .2s; }
+.cockpit .detail-tab-btn:hover { color: var(--hi) !important; }
+.cockpit .detail-tab-btn.active { color: var(--hi) !important; border-bottom-color: var(--tint) !important; }
+.cockpit .code-viewer-card { background: var(--ink-2) !important; border: 1px solid var(--line) !important; border-radius: 14px !important; }
+.cockpit .code-viewer-header { background: none !important; border-bottom: 1px solid var(--line) !important; color: var(--mid) !important; }
+.cockpit .code-viewer-body { background: none !important; color: var(--mid) !important; font-family: var(--mono) !important; }
+.cockpit .btn-copy-code { background: none !important; border: 0 !important; color: var(--dim) !important; }
+.cockpit .btn-copy-code:hover { color: var(--hi) !important; }
+.cockpit .chain-message { background: var(--ink-2) !important; border: 1px solid var(--line) !important; border-radius: 12px !important; }
+.cockpit .chain-role-tag { color: var(--dim) !important; background: none !important; }
+
+/* ---- Memory ---- */
+.cockpit .memory-dialog-head { flex: none; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 14px 16px 10px; background: none !important; border: 0 !important; color: var(--mid); }
+.cockpit .memory-dialog-head strong { font-family: var(--voice); font-weight: 500; font-size: 1.4rem; color: var(--hi); letter-spacing: -0.01em; }
+.cockpit .memory-dialog-head > div > i { display: none; }
+.memory-scroll { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--ink-3) transparent; }
+/* Columns need an auto height: in a box of fixed height they run off sideways and the rest cannot be reached */
+.cockpit .memory-list { height: auto !important; max-height: none !important; overflow: visible !important; padding: 0 16px 16px; display: block !important; columns: 22rem; column-gap: 10px; }
+.cockpit .memory-card {
+    break-inside: avoid; display: block; width: 100%; margin: 0 0 10px; padding: 12px 14px;
+    background: var(--ink-2) !important; border: 1px solid var(--line) !important; border-radius: 14px !important;
+    transition: border-color .2s;
+}
+.cockpit .memory-card:hover { border-color: var(--line-2) !important; }
+.cockpit .memory-goal { font-weight: 500; color: var(--hi) !important; }
+.cockpit .memory-meta { color: var(--dim) !important; }
+.cockpit .memory-step { color: var(--mid) !important; }
+.cockpit .memory-status { color: var(--dim) !important; }
+.cockpit .memory-outcome { color: var(--mid) !important; }
+.cockpit .memory-lesson { background: color-mix(in oklab, var(--mood) 9%, transparent) !important; border-left: 2px solid var(--tint) !important; color: var(--hi) !important; border-radius: 0 8px 8px 0; }
+
+/* ---- Smaller screens ---- */
+@media (max-width: 1099px) {
+    .trace-actions .label, .trace-actions button span { display: none; }
+    .cockpit-tab-pane.trace-grid { grid-template-columns: minmax(0, 1fr); overflow-y: auto; align-content: start; }
+    .trace-col { overflow: visible; }
+    .trace-panel, .trace-panel.small, .trace-panel.big { flex: none; }
+    .trace-text, .trace-scroll { max-height: 46dvh; }
+}
+@media (max-width: 759px) {
+    .cockpit .thought-modal-backdrop { padding: 0; }
+    .trace-dialog, .cockpit .thought-modal-container, .cockpit .memory-dialog { border-radius: 0 !important; border: 0 !important; }
+    .trace-head { padding: 10px 12px 6px; }
+    .trace-actions { margin-left: 0; order: 3; width: 100%; justify-content: space-between; }
+    .trace-actions .btn-modal-close { position: absolute; top: 8px; right: 8px; }
+    .trace-tabs { padding: 2px 12px 8px; }
+    .cockpit .cockpit-tab-btn { min-width: 150px; flex: none; }
+    .trace-body { padding: 0 12px 12px; }
+    .cockpit .thought-modal-body { flex-direction: column !important; overflow-y: auto !important; }
+    .cockpit .thought-detail-pane { flex: none !important; width: 100% !important; overflow: visible !important; }
+    .cockpit .detail-header-card > * { flex-wrap: wrap; min-width: 0; }
+    .cockpit .detail-thought-title { font-size: 1.12em !important; }
+    .cockpit .thought-list-pane { flex: 0 0 42dvh !important; width: 100% !important; border-right: 0 !important; border-bottom: 1px solid var(--line) !important; }
+    .cockpit .thought-modal-toolbar { width: 100%; }
+    .cockpit .search-box { flex: 1; }
+    .cockpit .search-box input { width: 100%; font-size: 16px; }
+    .cockpit .memory-list { columns: 1; padding: 0 12px 12px !important; }
+}

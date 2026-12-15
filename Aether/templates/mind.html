@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inner Life — Aether</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('aetherTheme')||'midnight'}catch(e){document.documentElement.dataset.theme='midnight'}</script>
+<style>
+:root {
+  --bg: #080b11; --surface: #0f1420; --surface-2: #161e30; --border: #1e293b; --border-bright: #334155;
+  --text: #f8fafc; --text-med: #94a3b8; --text-dim: #64748b;
+  --explore: #3b82f6; --thought: #06b6d4; --recall: #a78bfa; --feeling: #f472b6; --talk: #e2e8f0;
+  --memory: #10b981; --warn: #f59e0b; --bad: #f43f5e;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 12px 20px;
+  border-bottom: 1px solid var(--border); background: var(--surface); }
+h1 { margin: 0; font-size: 16px; font-weight: 600; }
+h1 a, header nav a { color: var(--text-med); text-decoration: none; font-weight: 400; }
+h1 a { margin-right: 8px; }
+header nav { margin-left: auto; display: flex; gap: 14px; font-size: 13px; }
+#now { color: var(--text-med); font-size: 13px; }
+#now b { color: var(--text); font-weight: 500; }
+.pulse { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--thought);
+  margin-right: 6px; animation: pulse 1.6s infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+main { display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; height: calc(100% - 50px); }
+section { display: flex; flex-direction: column; min-height: 0; }
+section + section { border-left: 1px solid var(--border); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px;
+  border-bottom: 1px solid var(--border); background: var(--surface); }
+.bar h2 { margin: 0; font-size: 14px; font-weight: 600; }
+.bar .count { color: var(--text-dim); font-size: 12px; }
+.bar input { margin-left: auto; background: var(--surface-2); border: 1px solid var(--border-bright); color: var(--text);
+  border-radius: 6px; padding: 4px 8px; font: inherit; font-size: 13px; width: 180px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.chip { font-size: 12px; border: 1px solid var(--border-bright); border-radius: 999px; padding: 2px 10px; cursor: pointer;
+  color: var(--text-med); user-select: none; background: transparent; font-family: inherit; }
+.chip.on { color: var(--text); background: var(--surface-2); border-color: var(--c, var(--border-bright)); }
+.list { overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+.hint { color: var(--text-dim); font-size: 13px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.card.new { border-color: var(--memory); box-shadow: 0 0 0 1px var(--memory) inset; }
+.card .goal { font-weight: 600; }
+.meta { color: var(--text-dim); font-size: 12px; margin-top: 2px; }
+.tag { display: inline-block; font-size: 11px; border-radius: 4px; padding: 0 6px; margin-right: 6px;
+  border: 1px solid var(--border-bright); color: var(--text-med); }
+.step { border-left: 2px solid var(--border-bright); padding-left: 8px; margin-top: 6px; font-size: 13px; }
+.step.success { border-color: var(--memory); }
+.step.failure { border-color: var(--warn); }
+.step .out { color: var(--text-med); }
+.lesson { margin-top: 6px; padding: 4px 8px; border-left: 3px solid var(--thought); background: rgba(6,182,212,.06);
+  color: #a5f3fc; font-size: 13px; }
+.quote { color: var(--text-med); font-style: italic; font-size: 12px; margin-top: 4px; }
+.entry { display: grid; grid-template-columns: 62px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.entry .time { color: var(--text-dim); font-size: 12px; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.entry .head { font-size: 12px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--k); }
+.entry .body { margin-top: 2px; font-size: 13.5px; white-space: pre-wrap; }
+.entry .sub { color: var(--text-med); font-size: 12.5px; margin-top: 3px; }
+.entry details { margin-top: 4px; font-size: 12px; color: var(--text-med); }
+.entry summary { cursor: pointer; color: var(--text-dim); }
+.entry pre { white-space: pre-wrap; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+  padding: 8px; max-height: 320px; overflow: auto; font-size: 12px; }
+.entry table { border-collapse: collapse; width: 100%; margin-top: 4px; }
+.entry td { padding: 2px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.judged { font-size: 11px; border-radius: 4px; padding: 0 6px; margin-left: 6px; }
+.judged.DEEPENING_INSIGHT { background: rgba(6,182,212,.15); color: var(--thought); }
+.judged.CIRCULAR_REPETITION { background: rgba(245,158,11,.15); color: var(--warn); }
+.judged.ROADBLOCK_IMPASSE { background: rgba(244,63,94,.15); color: var(--bad); }
+@media (max-width: 860px) {
+  main { grid-template-columns: 1fr; grid-template-rows: 45% 55%; }
+  section + section { border-left: 0; border-top: 1px solid var(--border); }
+  .bar input { width: 100%; margin-left: 0; }
+}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/aether/static/css/aether_themes.css?v=1.2">
+<link rel="stylesheet" href="/aether/static/css/aether_pages.css?v=1.1">
+</head>
+<body class="page-mind">
+<header>
+  <h1><a href="/aether/">Aether</a> Inner life</h1>
+  <div id="now">…</div>
+  <nav class="pages-nav" aria-label="Her pages"><a href="/aether/asks">For you</a><a href="/aether/mind" aria-current="page">Inner life</a><a href="/aether/curiosity">Curiosity</a></nav>
+</header>
+<main>
+  <section>
+    <div class="bar">
+      <h2>What she remembers</h2><span class="count" id="memCount"></span>
+      <input id="memSearch" type="search" placeholder="Search memories" aria-label="Search memories">
+    </div>
+    <div class="list" id="memories"><div class="hint">Loading…</div></div>
+  </section>
+  <section>
+    <div class="bar">
+      <h2>What her mind is doing</h2>
+      <div class="chips" id="kinds"></div>
+    </div>
+    <div class="list" id="log"><div class="hint">Loading…</div></div>
+  </section>
+</main>
+<script>
+const KINDS = {
+  explore: {label: 'Exploring', c: 'var(--explore)'}, thought: {label: 'Thinking', c: 'var(--thought)'},
+  recall: {label: 'Memories coming back', c: 'var(--recall)'}, feeling: {label: 'Feelings', c: 'var(--feeling)'},
+  heard: {label: 'Master said', c: 'var(--talk)'}, said: {label: 'She said', c: 'var(--talk)'},
+  overheard: {label: 'Overheard', c: 'var(--talk)'}, memory: {label: 'Remembered', c: 'var(--memory)'},
+};
+const OUTCOMES = {finding: 'found an answer', dead_end: 'found no answer', handed_off: 'handed to a helper',
+  nothing_new: 'nothing new worth reading', review: 'looked over her questions', llm_failed: 'model call failed',
+  error: 'cycle failed', waiting: 'waiting on a helper', plan: 'looked at what she lives for',
+  looked_back: 'looked back over her memories', nothing_kept: 'looked back over her memories, kept nothing',
+  look_back_failed: 'tried to look back over her memories; no model answered'};
+const JUDGED = {DEEPENING_INSIGHT: 'went deeper', CIRCULAR_REPETITION: 'went in circles', ROADBLOCK_IMPASSE: 'got stuck'};
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const clock = ts => new Date(ts * 1000).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+const day = ts => new Date(ts * 1000).toLocaleDateString([], {day: 'numeric', month: 'short'});
+const ago = ts => { const s = Date.now() / 1000 - ts; return s < 90 ? 'just now' : s < 5400 ? `${Math.round(s / 60)} min ago`
+  : s < 129600 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} days ago`; };
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+// ---- right now ---------------------------------------------------------------------------------
+async function refreshNow() {
+  try {
+    const d = await (await fetch('/api/aether/neural-state')).json();
+    const c = d.chain, felt = (d.feeling?.felt || [])[0];
+    const about = c ? (c.finding || c.topic || '') : '';      // a reply or a note has no finding
+    const doing = c && !c.is_completed
+      ? `<span class="pulse"></span>Thinking over <b>${esc(about.slice(0, 90))}${about.length > 90 ? '…' : ''}</b> (step ${c.step + 1}/${c.total_steps})`
+      : `Quiet: <b>${esc(d.resting || 'starting up')}</b>`;
+    document.getElementById('now').innerHTML = doing + (felt ? ` · feeling <b>${esc(felt.name)}</b>` : '');
+  } catch (e) {}
+}
+
+// ---- memories ------------------------------------------------------------------------------------
+let memories = [];
+const lastSeen = parseFloat(store.get('aether-mind-memories-seen') || '0');
+
+function origin(g) {
+  const first = (g.steps[0] || {}).text || '';
+  if (first.startsWith('Asked a Society worker')) return 'helper';
+  if (first.startsWith('Read ')) return 'exploring';
+  if ((g.source_ref || []).length) return 'conversation';
+  return '';
+}
+
+function renderMemories() {
+  const q = document.getElementById('memSearch').value.trim().toLowerCase();
+  const shown = memories.filter(g => !q || JSON.stringify([g.text, g.lesson, g.steps.map(s => [s.text, s.outcome_text])]).toLowerCase().includes(q));
+  document.getElementById('memories').innerHTML = shown.map(g => {
+    const o = origin(g);
+    return `<div class="card ${g.created_at > lastSeen && lastSeen ? 'new' : ''}">
+      <div class="goal">${esc(g.text)}</div>
+      <div class="meta">${o ? `<span class="tag">${o}</span>` : ''}${day(g.created_at)} ${clock(g.created_at)} · recalled ${g.recall_count || 0}×${g.last_recalled_at ? `, last ${ago(g.last_recalled_at)}` : ''}</div>
+      ${g.steps.map(s => `<div class="step ${(s.outcome_status || '').toLowerCase()}">${esc(s.text)}${s.outcome_text ? `<div class="out">${esc(s.outcome_status || '')}: ${esc(s.outcome_text)}</div>` : ''}</div>`).join('')}
+      ${g.lesson ? `<div class="lesson">${esc(g.lesson)}</div>` : ''}
+      ${(g.quotes || []).slice(-2).map(qq => `<div class="quote">“${esc(qq)}”</div>`).join('')}
+    </div>`;
+  }).join('') || '<div class="hint">No memories match.</div>';
+}
+
+async function refreshMemories() {
+  try {
+    const d = await (await fetch('/api/aether/memories?limit=1000')).json();
+    memories = d.episodes.sort((a, b) => b.created_at - a.created_at);
+    const fresh = lastSeen ? memories.filter(g => g.created_at > lastSeen).length : 0;
+    document.getElementById('memCount').textContent = `${memories.length} episodes · ${d.count} memories` + (fresh ? ` · ${fresh} new since your last visit` : '');
+    renderMemories();
+  } catch (e) { document.getElementById('memories').innerHTML = '<div class="hint">Could not read her memory.</div>'; }
+}
+document.getElementById('memSearch').addEventListener('input', renderMemories);
+addEventListener('beforeunload', () => store.set('aether-mind-memories-seen', String(Date.now() / 1000)));
+
+// ---- inner log -----------------------------------------------------------------------------------
+let entries = [];
+const hidden = new Set(JSON.parse(store.get('aether-mind-hidden') || '[]'));
+document.getElementById('kinds').innerHTML = Object.entries(KINDS).map(([k, v]) =>
+  `<button class="chip ${hidden.has(k) ? '' : 'on'}" data-k="${k}" style="--c:${v.c}">${v.label}</button>`).join('');
+document.getElementById('kinds').addEventListener('click', e => {
+  const k = e.target.dataset?.k; if (!k) return;
+  hidden.has(k) ? hidden.delete(k) : hidden.add(k);
+  e.target.classList.toggle('on');
+  store.set('aether-mind-hidden', JSON.stringify([...hidden]));
+  renderLog();
+});
+
+function entryBody(e) {
+  switch (e.kind) {
+    case 'explore': {
+      let h = `<div class="body">${esc(OUTCOMES[e.outcome] || e.outcome)}${e.question ? `: ${esc(e.question)}` : ''}</div>`;
+      if (e.how && e.how.how) h += `<div class="sub">She chose to ${esc(e.how.how)}${e.how.with ? ` with "${esc(e.how.with)}"` : ''}${e.how.why ? `: ${esc(e.how.why)}` : ''}</div>`;
+      if (e.plan && e.plan.aspiration) {
+        h += `<div class="sub">${esc(e.plan.aspiration)}: knows ${esc(e.plan.knows || '-')}; does not know ${esc(e.plan.unknown || '-')}</div>`;
+        for (const m of e.plan.moves || []) h += `<div class="sub">Next (${esc(m.kind)}): ${esc(m.text)}${m.why ? ` (${esc(m.why)})` : ''}</div>`;
+        for (const m of e.plan.set_aside || []) h += `<div class="sub">Set aside (${esc(m.kind)}): ${esc(m.text)} (${esc(m.reason)})</div>`;
+      }
+      if (e.woken && e.woken.length) h += `<div class="sub">Woke again: ${e.woken.map(esc).join(' · ')}</div>`;
+      if (e.finding) h += `<div class="sub">${e.outcome === 'finding' ? 'Found' : 'Got'}: ${esc(e.finding)}</div>`;
+      if (e.lesson) h += `<div class="sub">Lesson: ${esc(e.lesson)}</div>`;
+      if (e.contradicts) h += `<div class="sub">This overturns what she thought: ${esc(e.contradicts)}</div>`;
+      if (e.task) h += `<div class="sub">Task for the helper: ${esc(e.task)}</div>`;
+      if (e.follow_ups.length) h += `<div class="sub">Next questions: ${e.follow_ups.map(esc).join(' · ')}</div>`;
+      if (Object.keys(e.review).length) h += `<div class="sub">${Object.entries(e.review).map(([k, v]) => `${k}: ${esc(JSON.stringify(v))}`).join(' · ')}</div>`;
+      const lb = e.looked_back || {};
+      if (lb.thinking) {
+        for (const r of lb.reflections || []) h += `<div class="sub">Noticed${r.new ? '' : ' again'}: <b>${esc(r.noticed)}</b> (rests on ${r.rests_on.length} memories)</div>`;
+        for (const q of lb.questions || []) h += `<div class="sub">→ Put on her question list: <b>${esc(q.question)}</b>${q.why ? ` (${esc(q.why)})` : ''}</div>`;
+        for (const a of lb.set_aside || []) h += `<div class="sub">Set aside: ${esc(a.noticed || a.question)} (${esc(a.why)})</div>`;
+        h += `<details><summary>What she thought (${lb.memories_seen} memories)</summary><pre>${esc(lb.thinking)}</pre></details>`;
+        h += `<details><summary>What she was given</summary><pre>${esc(lb.prompt)}</pre></details>`;
+      }
+      if (e.note) h += `<div class="sub">${esc(e.note)}</div>`;
+      if (e.considered.length) h += `<details><summary>What she weighed (${e.considered.length})</summary><table>${
+        e.considered.map(c => `<tr><td>${esc(c.title)}</td><td>${esc(c.kind)}</td><td>${(+c.interest).toFixed(2)}</td><td>${esc(c.why)}</td></tr>`).join('')}</table></details>`;
+      return h;
+    }
+    case 'thought':
+      return `<div class="body">${esc(e.thought)}</div>
+        <div class="sub">Step ${e.step}/${e.total_steps} about: ${esc(e.topic.replace(/^What it means that /, ''))}
+          ${e.judged ? `<span class="judged ${e.judged}">${JUDGED[e.judged] || e.judged}</span>` : ''}${e.felt.length ? ` · feeling ${esc(e.felt.join(', '))}` : ''}</div>
+        ${e.overseer ? `<div class="sub">Overseer: ${esc(e.overseer.reason || e.overseer.verdict)}</div>` : ''}
+        ${e.next_question ? `<div class="sub">→ Put on her question list: <b>${esc(e.next_question)}</b></div>` : ''}
+        <details><summary>What she was given (${esc(e.model)}, ${Math.round(e.latency_ms)} ms)</summary><pre>${esc(e.system)}\n\n${esc(e.prompt)}</pre></details>`;
+    case 'recall':
+      return `<div class="body">${esc(e.title || e.text)}</div>${e.title && e.text !== e.title ? `<div class="sub">${esc(e.text)}</div>` : ''}${e.when ? `<div class="sub">from ${esc(e.when)}</div>` : ''}`;
+    case 'memory':
+      return e.node === 'goal' ? `<div class="body">New episode: ${esc(e.text)}</div>${e.lesson ? `<div class="sub">Lesson: ${esc(e.lesson)}</div>` : ''}`
+        : `<div class="body">${esc(e.text)}${e.status ? ` (${esc(e.status.toLowerCase())})` : ''}</div>${e.outcome ? `<div class="sub">${esc(e.outcome)}</div>` : ''}${e.lesson ? `<div class="sub">Lesson: ${esc(e.lesson)}</div>` : ''}`;
+    default:
+      return `<div class="body">${esc(e.text)}</div>`;
+  }
+}
+
+function renderLog() {
+  const shown = entries.filter(e => !hidden.has(e.kind));
+  let lastDay = '';
+  document.getElementById('log').innerHTML = shown.map(e => {
+    const d = day(e.ts), sep = d !== lastDay ? `<div class="hint" style="margin-top:6px">${d}</div>` : '';
+    lastDay = d;
+    const k = KINDS[e.kind] || {label: e.kind, c: 'var(--text-med)'};
+    return `${sep}<div class="entry" style="--k:${k.c}"><div class="time">${clock(e.ts)}</div><div><div class="head">${k.label}</div>${entryBody(e)}</div></div>`;
+  }).join('') || '<div class="hint">Nothing recorded yet.</div>';
+}
+
+async function refreshLog() {
+  try {
+    const since = entries.length ? entries[0].ts : 0;
+    const d = await (await fetch(`/api/aether/inner-log?limit=400&since=${since}`)).json();
+    if (!d.entries.length && entries.length) return;
+    const openDetails = document.querySelectorAll('#log details[open]').length;
+    entries = d.entries.concat(entries).slice(0, 1000);
+    if (!openDetails || !since) renderLog();     // do not collapse what you are reading
+  } catch (e) {}
+}
+
+refreshNow(); refreshMemories(); refreshLog();
+setInterval(refreshNow, 5000);
+setInterval(refreshLog, 8000);
+setInterval(refreshMemories, 30000);
+</script>
+<script src="/aether/static/js/lenis.min.js"></script>
+<script src="/aether/static/js/aether_pages.js?v=1.2"></script>
+</body>
+</html>

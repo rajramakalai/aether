@@ -1,0 +1,386 @@
+/* The cockpit. Sits over aether.css, so what aether_client.js generates keeps working and only its look changes. */
+
+:root {
+    --sans: 'Geist', 'Inter', system-ui, sans-serif;
+    --voice: 'Newsreader', Georgia, serif;
+    --mono: 'Geist Mono', 'JetBrains Mono', monospace;
+    --gap: clamp(8px, 0.9vw, 14px);
+    --r: 14px;
+    /* Older page's tokens, so the inspector modals sit in the same world */
+    --bg-base: var(--ink);
+    --bg-surface: var(--ink-2);
+    --bg-surface-hover: var(--ink-3);
+    --border-subtle: var(--line);
+    --border-bright: var(--line-2);
+    --text-high: var(--hi);
+    --text-med: var(--mid);
+    --text-dim: var(--dim);
+}
+
+.cockpit *, .cockpit *::before, .cockpit *::after { box-sizing: border-box; }
+html, body.cockpit { height: 100%; }
+body.cockpit {
+    background: var(--ink);
+    color: var(--hi);
+    font-family: var(--sans);
+    font-size: clamp(13px, 0.35vw + 11.5px, 15px);
+    line-height: 1.45;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+/* Her feeling, as light behind everything */
+.ambience { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.ambience i {
+    position: absolute; display: block; width: 62vmax; height: 62vmax; border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--mood) 24%, transparent), transparent);
+    animation: drift 34s ease-in-out infinite alternate;
+    will-change: transform;
+}
+.ambience i:nth-child(1) { left: -22vmax; top: -30vmax; }
+.ambience i:nth-child(2) { right: -26vmax; bottom: -36vmax; opacity: 0.55; animation-duration: 47s; animation-direction: alternate-reverse; }
+@keyframes drift { to { transform: translate(9vmax, 7vmax) scale(1.14); } }
+[data-state="speaking"] .ambience i { opacity: 1; }
+
+.topbar, .stage, .pane-tabs { position: relative; z-index: 1; }
+
+/* ---- Top bar ---- */
+.topbar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px clamp(10px, 1.2vw, 18px);
+    min-width: 0;
+}
+.brand { display: flex; align-items: center; gap: 9px; flex: none; }
+.brand h1 { font-family: var(--voice); font-weight: 500; font-size: 1.32rem; letter-spacing: -0.01em; margin: 0; color: var(--hi); }
+.brand-mark {
+    width: 13px; height: 13px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--tint) 45%, var(--mood));
+    box-shadow: 0 0 14px color-mix(in oklab, var(--mood) 70%, transparent);
+    animation: breathe 5s ease-in-out infinite;
+}
+[data-state="speaking"] .brand-mark { animation-duration: 1.1s; }
+[data-state="listening"] .brand-mark { animation-duration: 2s; }
+@keyframes breathe { 50% { transform: scale(1.22); } }
+
+.cockpit .status-badge {
+    background: none; border: 0; padding: 0 2px; font-size: 0.86em; font-weight: 500; color: var(--mid);
+    white-space: nowrap; flex: none; max-width: 22ch; overflow: hidden; text-overflow: ellipsis;
+    animation: none; box-shadow: none; display: inline-block;
+}
+.ghost-pill {
+    font: inherit; font-size: 0.86em; color: var(--mid) !important;
+    background: var(--wash) !important; border: 1px solid var(--line) !important;
+    border-radius: 999px; padding: 4px 11px; cursor: pointer; white-space: nowrap;
+    transition: color .2s, border-color .2s, background .2s, transform .2s var(--ease);
+    display: inline-flex; align-items: center; gap: 6px;
+}
+.ghost-pill:hover { color: var(--hi) !important; border-color: var(--line-2) !important; }
+.ghost-pill:active { transform: scale(0.97); }
+.ghost-pill.wide { width: 100%; justify-content: center; padding: 8px; }
+
+.now-pill.neural-synchrony-pill, .now-pill {
+    min-width: 0; flex: 0 1 34ch; overflow: hidden; color: var(--dim) !important;
+    background: none !important; border-color: transparent !important; padding-inline: 4px;
+    box-shadow: none;
+}
+.now-pill #neuralStatusText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.now-pill .hindbrain-mini-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--tint); flex: none; }
+
+/* Talk / Watch / Deep */
+.density {
+    --thumb: 1; --w: 5.4em;
+    position: relative; display: flex; margin-left: auto; flex: none;
+    background: var(--wash); border: 1px solid var(--line); border-radius: 999px; padding: 2px;
+}
+.density button {
+    position: relative; z-index: 1; width: var(--w); padding: 4px 0; font: inherit; font-size: 0.86em;
+    background: none; border: 0; color: var(--dim); cursor: pointer; border-radius: 999px;
+    display: flex; gap: 6px; align-items: center; justify-content: center; transition: color .25s;
+}
+.density button:hover { color: var(--mid); }
+.density button[aria-checked="true"] { color: var(--hi); }
+.density-thumb {
+    position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / 3);
+    transform: translateX(calc(var(--thumb) * 100%));
+    background: color-mix(in oklab, var(--mood) 26%, var(--ink-3));
+    border-radius: 999px; transition: transform .45s var(--ease), background 1.8s;
+}
+
+.toplinks { display: flex; align-items: center; gap: 2px; flex: none; }
+.toplinks a {
+    color: var(--mid); text-decoration: none; font-size: 0.86em; padding: 5px 8px; border-radius: 8px;
+    display: inline-flex; align-items: center; gap: 6px; transition: color .2s, background .2s; white-space: nowrap;
+}
+.toplinks a:hover { color: var(--hi); background: var(--wash-2); }
+.toplinks a i { font-size: 0.9em; opacity: 0.75; }
+.icon-btn {
+    width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 9px; flex: none;
+    background: none; border: 0; color: var(--mid); cursor: pointer; transition: color .2s, background .2s, transform .2s var(--ease);
+}
+.icon-btn:hover { color: var(--hi); background: var(--wash-2); }
+.icon-btn:active { transform: scale(0.92); }
+.icon-btn.small { width: 24px; height: 24px; font-size: 0.8em; }
+:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+
+/* ---- Stage: three levels of what to show ---- */
+.stage {
+    display: grid; gap: var(--gap); min-height: 0;
+    padding: 0 clamp(8px, 1vw, 16px) clamp(8px, 1vw, 14px);
+    view-transition-name: stage;
+}
+.pane { min-height: 0; min-width: 0; }
+
+html[data-density="talk"] .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+html[data-density="talk"] .intel, html[data-density="talk"] .mind { display: none; }
+html[data-density="talk"] .rail { overflow: visible; }
+html[data-density="talk"] .presence { flex-direction: row; justify-content: center; align-items: center; gap: 18px; background: none; border: 0; padding: 0; }
+html[data-density="talk"] .orb-wrap { width: clamp(84px, 16vh, 150px); margin: 0; }
+html[data-density="talk"] .dominant-emotions-card { width: min(16rem, 40vw); }
+html[data-density="talk"] .emotion-bar-item:nth-child(n+2) { display: none; }
+html[data-density="talk"] .interim-caption { display: none; }
+html[data-density="talk"] .talk { width: min(100%, 50rem); justify-self: center; background: none; border-color: transparent; backdrop-filter: none; }
+html[data-density="talk"] .talk:has(#chatContainer:not(:empty)) .quick-chips-row { display: none; }
+
+html[data-density="watch"] .stage { grid-template-columns: clamp(250px, 24vw, 340px) minmax(0, 1fr); }
+html[data-density="watch"] .intel { display: none; }
+
+html[data-density="deep"] .stage { grid-template-columns: clamp(240px, 20vw, 330px) minmax(380px, 1fr) clamp(290px, 29vw, 640px); }
+html[data-density="deep"] { font-size: 0.97em; }
+@media (max-width: 1099px) {
+    html[data-density="deep"] .stage { grid-template-columns: clamp(240px, 32vw, 330px) minmax(0, 1fr); grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr); }
+    html[data-density="deep"] .rail { grid-row: 1; grid-column: 1; }
+    html[data-density="deep"] .intel { grid-row: 2; grid-column: 1; }
+    html[data-density="deep"] .talk { grid-row: 1 / 3; grid-column: 2; }
+}
+
+/* ---- Her: orb, feeling, thoughts ---- */
+.rail { display: flex; flex-direction: column; gap: var(--gap); overflow-y: auto; scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.presence {
+    display: flex; flex-direction: column; align-items: stretch; gap: 8px; flex: none;
+    padding: 10px; border-radius: var(--r); border: 1px solid var(--line);
+    background: linear-gradient(170deg, color-mix(in oklab, var(--mood) 9%, var(--ink-2)), var(--ink-2));
+}
+.orb-wrap { aspect-ratio: 1; width: min(100%, 26vh); margin-inline: auto; flex: none; }
+.orb-wrap canvas { width: 100%; height: 100%; display: block; }
+.cockpit .interim-caption {
+    font-size: 0.9em; color: var(--mid); text-align: center; font-style: normal; margin: 0; padding: 0; min-height: 0;
+    background: none; border: 0;
+}
+.cockpit .interim-caption:empty { display: none; }
+.cockpit .dominant-emotions-card { background: none; border: 0; padding: 0; margin: 0; box-shadow: none; width: 100%; }
+.cockpit .dominant-emotions-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.78em; color: var(--dim); margin-bottom: 5px; text-transform: none; letter-spacing: 0; }
+.cockpit .dominant-emotions-header span:first-child { font-weight: 500; }
+.cockpit .voice-mod-badge { font-size: 1em; color: var(--tint); background: none; border: 0; padding: 0; opacity: 0; transition: opacity .3s; display: inline-flex; gap: 5px; align-items: center; }
+.cockpit .voice-mod-badge.active { opacity: 1; }
+.cockpit .dominant-emotions-list { gap: 6px; display: flex; flex-direction: column; }
+.cockpit .emotion-bar-item { margin: 0; animation: none; }
+.cockpit .emotion-bar-labels { font-size: 0.86em; color: var(--mid); margin-bottom: 3px; }
+.cockpit .emotion-track { height: 3px; background: var(--wash-2); border-radius: 3px; overflow: hidden; }
+.cockpit .emotion-fill { box-shadow: none !important; transition: width .9s var(--ease); border-radius: 3px; }
+.cockpit .dominant-emotions-card.speaking .emotion-fill { animation: none; }
+
+.mind { display: flex; flex-direction: column; gap: var(--gap); }
+.panel {
+    position: relative; isolation: isolate; overflow: hidden;
+    padding: 10px 12px; border-radius: var(--r);
+    background: var(--ink-2); border: 1px solid var(--line);
+}
+.panel::before, .cockpit .message-row.agent .message-content::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .35s; pointer-events: none;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0), color-mix(in oklab, var(--mood) 13%, transparent), transparent 70%);
+}
+.panel:hover::before, .cockpit .message-row.agent .message-content:hover::before { opacity: 1; }
+.panel-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.8em; font-weight: 500; color: var(--dim); margin-bottom: 6px; min-height: 24px; }
+.panel-note { font-weight: 400; color: var(--dim); opacity: .8; }
+.cockpit .now-box { background: none; border: 0; padding: 0; font-size: 0.95em; color: var(--mid); }
+.cockpit .now-line { color: var(--hi); }
+.cockpit .now-line i { margin-right: 6px; }
+.cockpit .subvocal-stream-list { max-height: none; overflow: visible; background: none; border: 0; padding: 0; gap: 6px; display: flex; flex-direction: column; }
+.cockpit .subvocal-entry {
+    background: none; border: 0; border-left: 2px solid var(--line-2); border-radius: 0; padding: 2px 0 2px 9px; margin: 0;
+    font-size: 0.9em; color: var(--mid); animation: rise .5s var(--ease) both; transition: border-color .2s;
+}
+.cockpit .subvocal-entry:hover { border-left-color: var(--tint); background: none; }
+.cockpit .subvocal-time { color: var(--dim); font-family: var(--mono); font-size: 0.82em; }
+.cockpit .subvocal-text { color: inherit; font-style: normal; }
+
+/* ---- The conversation ---- */
+.talk {
+    display: flex; flex-direction: column; min-height: 0;
+    border-radius: calc(var(--r) + 4px); border: 1px solid var(--line);
+    background: var(--glass); backdrop-filter: blur(18px);
+}
+.cockpit .chat-container {
+    flex: 1; min-height: 0; overflow-y: auto; padding: clamp(12px, 1.6vw, 24px);
+    display: flex; flex-direction: column; gap: 14px; background: none; border: 0; scrollbar-width: thin; scrollbar-color: var(--ink-3) transparent;
+}
+#chatContainer:empty::before {
+    content: "Hold Space and talk, or type below.";
+    margin: auto; font-family: var(--voice); font-size: 1.5rem; color: var(--dim); text-align: center;
+}
+.cockpit .message-row { display: flex; gap: 0; max-width: min(100%, 44rem); animation: rise .55s var(--ease) both; margin: 0; }
+.cockpit .message-row[data-trace-id]:hover { transform: none; filter: none; }
+.cockpit .message-row.user { align-self: flex-end; justify-content: flex-end; flex-direction: row; }
+.cockpit .message-row.agent { align-self: flex-start; }
+.cockpit .avatar-chat { display: none; }
+.cockpit .message-content {
+    position: relative; isolation: isolate; border-radius: var(--r); padding: 0; background: none; border: 0; box-shadow: none; color: var(--hi); font-size: 1em; overflow: visible; max-width: 100%;
+}
+.cockpit .message-row.agent .message-content { font-family: var(--voice); font-size: 1.16em; line-height: 1.5; padding: 2px 4px; }
+.cockpit .message-row.agent .message-content::before { inset: -6px -10px; border-radius: var(--r); }
+.cockpit .message-row.user .message-content {
+    background: color-mix(in oklab, var(--mood) 17%, var(--ink-3)); padding: 8px 13px; border-radius: 16px 16px 4px 16px; transition: background 1.8s;
+    color: var(--hi); border: 0;
+}
+.cockpit .answer-body p { margin: 0 0 0.55em; }
+.cockpit .answer-body p:last-child { margin-bottom: 0; }
+.cockpit .answer-body code, .cockpit .answer-body pre { font-family: var(--mono); font-size: 0.82em; }
+.word { display: inline-block; animation: word .55s var(--ease) both; }
+@keyframes word { from { opacity: 0; transform: translateY(0.3em); filter: blur(5px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+
+.cockpit .turn-inspect-btn { position: absolute; top: -8px; right: 0; font-size: 11px; font-family: var(--sans); background: var(--ink-3); border: 1px solid var(--line); color: var(--mid); border-radius: 7px; padding: 1px 7px; opacity: 0; transition: opacity .2s; z-index: 2; }
+.cockpit .message-row:hover .turn-inspect-btn, .cockpit .turn-inspect-btn:focus-visible { opacity: 1; }
+.cockpit .reflex-filler-box { font-size: 0.92em; color: var(--dim); background: none; border: 0; padding: 0; animation: thinking 1.8s ease-in-out infinite; }
+.cockpit .reflex-badge { display: none; }
+@keyframes thinking { 50% { opacity: 0.45; } }
+.cockpit .tool-badge-success, .cockpit .tool-badge-pill { font-family: var(--sans); font-size: 0.72em; color: var(--dim); background: none; border: 0; padding: 0; margin: 0 0 4px; display: block; }
+.cockpit .salient-memories-tag { font-family: var(--sans); font-size: 0.68em; color: var(--dim); background: none; border: 0; border-top: 1px solid var(--line); padding: 6px 0 0; margin: 8px 0 0; }
+.cockpit .salient-memories-tag span { background: none; color: var(--mid); border: 0; padding: 0; }
+
+/* ---- Composer ---- */
+.dock { flex: none; padding: 0 clamp(10px, 1.2vw, 18px) clamp(8px, 1vw, 12px); display: flex; flex-direction: column; gap: 7px; }
+.cockpit .quick-chips-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 0; margin: 0; background: none; border: 0; flex-wrap: nowrap; }
+.cockpit .quick-chips-row::-webkit-scrollbar { display: none; }
+.cockpit .prompt-chip {
+    flex: none; font: inherit; font-size: 0.84em; color: var(--mid); background: var(--wash); border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px;
+    transition: color .2s, border-color .2s, transform .25s var(--ease);
+}
+.cockpit .prompt-chip:hover { color: var(--hi); border-color: var(--line-2); transform: translateY(-1px); background: var(--wash-2); box-shadow: none; }
+.composer {
+    position: relative; display: flex; align-items: center; gap: 6px; padding: 5px;
+    border-radius: 16px; background: var(--ink-3); border: 1px solid var(--line-2); transition: border-color .25s;
+}
+.composer:focus-within { border-color: color-mix(in oklab, var(--mood) 55%, var(--line-2)); }
+/* The ring moves only while something is really happening: listening to him, or speaking */
+.composer::after {
+    content: ''; position: absolute; inset: -1px; border-radius: 16px; padding: 1.5px; pointer-events: none; opacity: 0; transition: opacity .35s;
+    background: conic-gradient(from var(--ring), transparent 0 55%, var(--tint) 80%, transparent);
+    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: ring 2.6s linear infinite;
+}
+[data-state="listening"] .composer::after, [data-state="speaking"] .composer::after { opacity: 1; }
+[data-state="listening"] .composer::after { animation-duration: 1.2s; }
+@keyframes ring { to { --ring: 360deg; } }
+.cockpit .btn-mic {
+    flex: none; font: inherit; font-size: 0.88em; font-weight: 500; color: var(--hi); background: var(--wash-2); border: 0; border-radius: 11px; padding: 8px 12px; white-space: nowrap; display: inline-flex; gap: 7px; align-items: center; cursor: pointer;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    transition: background .25s, transform .25s var(--ease), color .25s; animation: none; box-shadow: none;
+}
+.cockpit .btn-mic:hover { background: var(--line-2); }
+.cockpit .btn-mic-active { background: var(--tint) !important; color: var(--ink) !important; transform: scale(1.04); }
+.cockpit .text-input-field { flex: 1; min-width: 0; font: inherit; color: var(--hi); background: none; border: 0; outline: 0; padding: 7px 6px; box-shadow: none; }
+.cockpit .text-input-field:focus { background: none; box-shadow: none; border: 0; }
+.cockpit .text-input-field::placeholder { color: var(--dim); }
+.cockpit .btn-send { flex: none; width: 36px; height: 36px; padding: 0; border-radius: 11px; border: 0; color: var(--ink); background: var(--tint); display: grid; place-items: center; cursor: pointer; transition: transform .25s var(--ease), background 1.8s; box-shadow: none; }
+.cockpit .btn-send:hover { transform: translateY(-1px) scale(1.04); background: var(--tint); }
+.cockpit .btn-send:active { transform: scale(0.95); }
+.dock-foot { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.dock-foot .ghost-pill { padding: 2px 9px; font-size: 0.8em; border-color: transparent !important; background: none !important; }
+.hint { font-size: 0.8em; color: var(--dim); white-space: nowrap; }
+.hint kbd { font: inherit; font-family: var(--mono); font-size: 0.9em; background: var(--wash-2); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; color: var(--mid); }
+.turn-status { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- Aspirations ---- */
+.intel { overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 6px; container-type: inline-size; }
+.intel::-webkit-scrollbar { display: none; }
+.intel-title { margin: 0; padding: 0 2px; flex: none; }
+.cockpit .aspirations-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); align-items: start; }
+@container (min-width: 560px) { .cockpit .aspirations-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cockpit .aspirations-list > * { background: var(--ink-2) !important; border: 1px solid var(--line) !important; border-radius: var(--r) !important; padding: 10px 12px !important; margin: 0 !important; font-size: 0.93em; }
+
+.cockpit .aspiration-title { color: var(--hi); }
+.cockpit .aspiration-counts, .cockpit .aspiration-why, .cockpit .aspiration-when { color: var(--dim); }
+[data-theme="paper"] .cockpit .aspiration-item { color: #1f6d4c !important; }
+[data-theme="paper"] .cockpit .aspiration-ask { color: #80500f !important; border-left-color: #80500f !important; }
+
+/* ---- Controls drawer ---- */
+.scrim { position: fixed; inset: 0; z-index: 40; background: rgb(6 7 10 / 0.5); opacity: 0; pointer-events: none; transition: opacity .3s; }
+[data-drawer] .scrim { opacity: 1; pointer-events: auto; }
+.drawer {
+    position: fixed; z-index: 41; top: 8px; right: 8px; bottom: 8px; width: min(23rem, calc(100vw - 16px));
+    display: flex; flex-direction: column; gap: 16px; padding: 14px 16px; overflow-y: auto;
+    background: color-mix(in srgb, var(--ink-2) 94%, transparent); backdrop-filter: blur(24px); border: 1px solid var(--line-2); border-radius: 18px;
+    transform: translateX(calc(100% + 16px)); visibility: hidden; transition: transform .5s var(--ease), visibility 0s .5s;
+}
+[data-drawer] .drawer { transform: none; visibility: visible; transition: transform .5s var(--ease); }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; }
+.drawer h2 { font-family: var(--voice); font-weight: 500; font-size: 1.3rem; margin: 0; color: var(--hi); }
+.drawer h3 { font-size: 0.8em; font-weight: 500; color: var(--dim); margin: 0 0 8px; text-transform: none; letter-spacing: 0; }
+.field { display: grid; gap: 4px; font-size: 0.86em; color: var(--mid); margin-bottom: 8px; }
+.drawer select, .tempo select { width: 100%; font: inherit; font-size: 0.95em; color: var(--hi); background: var(--ink-3); border: 1px solid var(--line); border-radius: 9px; padding: 7px 8px; }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+.field-note { font-size: 0.82em; color: var(--dim); margin: 8px 0 0; }
+.tempo { display: grid; gap: 8px; }
+.tempo input[type=range] { width: 100%; accent-color: var(--tint); }
+.tempo-row { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.82em; color: var(--mid); }
+.tempo-row #tempoStage { margin-right: auto; color: var(--dim); }
+
+.pane-tabs { display: none; }
+
+.themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.themes button { font: inherit; font-size: 0.82em; color: var(--mid); background: var(--wash); border: 1px solid var(--line); border-radius: 11px; padding: 7px 8px; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: border-color .2s, color .2s, transform .25s var(--ease); }
+.themes button:hover { color: var(--hi); transform: translateY(-1px); }
+.themes button[aria-checked="true"] { color: var(--hi); border-color: var(--tint); }
+.themes i { width: 16px; height: 16px; border-radius: 50%; flex: none; border: 1px solid var(--line-2); }
+.switch { display: flex; align-items: center; gap: 8px; font-size: 0.86em; color: var(--mid); cursor: pointer; }
+.switch input { accent-color: var(--tint); width: 15px; height: 15px; }
+
+/* ---- Modals keep their markup; they just join this world ---- */
+.cockpit .thought-modal-backdrop { backdrop-filter: blur(10px); z-index: 60; }
+.cockpit .thought-modal-container { border-radius: 18px; }
+
+/* Morphing between Talk, Watch and Deep */
+::view-transition-old(stage), ::view-transition-new(stage) { animation-duration: .45s; animation-timing-function: var(--ease); }
+
+/* ---- Laptop squeezes ---- */
+@media (max-width: 1320px) { .toplinks a span:first-of-type { display: none; } .toplinks a { padding: 6px; } }
+@media (max-width: 1100px) { .now-pill { display: none !important; } }
+@media (max-height: 640px) { .orb-wrap { width: min(100%, 20vh); } .cockpit .quick-chips-row { display: none; } }
+
+/* ---- Phone: swipe between Talk, Her mind, Aims. Too narrow for columns, whichever level was picked ---- */
+@media (max-width: 759px) {
+    .density, .toplinks a, .now-pill { display: none !important; }
+    .toplinks { margin-left: auto; }
+    .cockpit .status-badge { max-width: 40vw; }
+    html[data-density] .stage { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0; gap: 0; }
+    .stage::-webkit-scrollbar { display: none; }
+    html[data-density] .pane { display: flex; flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; padding: 0 12px 8px; width: 100%; }
+    html[data-density] .talk { order: -1; background: none; border: 0; backdrop-filter: none; border-radius: 0; padding: 0; justify-self: auto; }
+    html[data-density] .rail { overflow-y: auto; }
+    html[data-density] .intel { overflow-y: auto; }
+    html[data-density] .mind { display: flex; }
+    html[data-density] .presence { flex-direction: column; background: var(--ink-2); border: 1px solid var(--line); padding: 10px; }
+    html[data-density] .orb-wrap { width: 46vw; }
+    html[data-density] .dominant-emotions-card { width: 100%; }
+    html[data-density] .emotion-bar-item:nth-child(n+2) { display: block; }
+    .hint { display: none; }
+    .turn-status { display: inline-block; }
+    .cockpit .chat-container { padding: 8px 2px; }
+    .dock { padding: 0; }
+    .pane-tabs { display: flex; padding: 2px 8px calc(4px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 88%, transparent); backdrop-filter: blur(16px); }
+    .pane-tabs button { flex: 1; font: inherit; font-size: 0.75em; color: var(--dim); background: none; border: 0; padding: 6px 0; display: grid; justify-items: center; gap: 2px; transition: color .25s; min-height: 44px; }
+    .pane-tabs button.on { color: var(--hi); }
+    .pane-tabs i { font-size: 1.15em; transition: transform .35s var(--ease); }
+    .pane-tabs button.on i { transform: translateY(-1px) scale(1.1); color: var(--tint); }
+    .icon-btn { width: 40px; height: 40px; }
+    .cockpit .text-input-field { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    .ambience i { animation: none; }
+}

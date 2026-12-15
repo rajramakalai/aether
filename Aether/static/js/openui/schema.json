@@ -1,0 +1,1283 @@
+{
+ "source": "@openuidev/react-ui 0.20.0 chat library (MIT), docs/generated/chat-system-prompt.spec.json",
+ "root": "Card",
+ "groups": [
+  {
+   "name": "Content",
+   "components": [
+    "CardHeader",
+    "TextContent",
+    "MarkDownRenderer",
+    "Callout",
+    "TextCallout",
+    "CodeBlock",
+    "Separator"
+   ],
+   "notes": []
+  },
+  {
+   "name": "Tables",
+   "components": [
+    "Table",
+    "Col"
+   ],
+   "notes": []
+  },
+  {
+   "name": "Charts (2D)",
+   "components": [
+    "BarChart",
+    "LineChart",
+    "AreaChart",
+    "RadarChart",
+    "HorizontalBarChart",
+    "Series"
+   ],
+   "notes": []
+  },
+  {
+   "name": "Charts (1D)",
+   "components": [
+    "PieChart",
+    "RadialChart",
+    "SingleStackedBarChart",
+    "Slice"
+   ],
+   "notes": []
+  },
+  {
+   "name": "Charts (Scatter)",
+   "components": [
+    "ScatterChart",
+    "ScatterSeries",
+    "Point"
+   ],
+   "notes": []
+  },
+  {
+   "name": "Lists & Follow-ups",
+   "components": [
+    "ListBlock",
+    "ListItem",
+    "FollowUpBlock",
+    "FollowUpItem"
+   ],
+   "notes": [
+    "- Use ListBlock with ListItem references for numbered lists.",
+    "- Use FollowUpBlock with FollowUpItem references at the end of a response to suggest next actions.",
+    "- Clicking a FollowUpItem sends its text to you as Master's next words.",
+    "- Example: list = ListBlock([item1, item2])  item1 = ListItem(\"Option A\", \"Details about A\")"
+   ]
+  },
+  {
+   "name": "Sections",
+   "components": [
+    "SectionBlock",
+    "SectionItem"
+   ],
+   "notes": [
+    "- SectionBlock renders collapsible accordion sections that auto-open as they stream.",
+    "- Each section needs a unique `value` id, a `trigger` label, and a `content` array.",
+    "- Example: sections = SectionBlock([s1, s2])  s1 = SectionItem(\"intro\", \"Introduction\", [content1])",
+    "- Give false as SectionBlock's second argument to render sections as flat headers instead of accordion."
+   ]
+  },
+  {
+   "name": "Layout",
+   "components": [
+    "Tabs",
+    "TabItem",
+    "Accordion",
+    "AccordionItem",
+    "Steps",
+    "StepsItem",
+    "Carousel"
+   ],
+   "notes": [
+    "- Use Tabs to present alternative views — each TabItem has a value id, trigger label, and content array.",
+    "- IMPORTANT: Every slide in a Carousel must have the same structure — same component types in the same order."
+   ]
+  },
+  {
+   "name": "Data Display",
+   "components": [
+    "TagBlock",
+    "Tag"
+   ],
+   "notes": []
+  }
+ ],
+ "$defs": {
+  "Card": {
+   "type": "object",
+   "properties": {
+    "children": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/TextContent"
+       },
+       {
+        "$ref": "#/$defs/MarkDownRenderer"
+       },
+       {
+        "$ref": "#/$defs/CardHeader"
+       },
+       {
+        "$ref": "#/$defs/Callout"
+       },
+       {
+        "$ref": "#/$defs/TextCallout"
+       },
+       {
+        "$ref": "#/$defs/CodeBlock"
+       },
+       {
+        "$ref": "#/$defs/Separator"
+       },
+       {
+        "$ref": "#/$defs/HorizontalBarChart"
+       },
+       {
+        "$ref": "#/$defs/RadarChart"
+       },
+       {
+        "$ref": "#/$defs/PieChart"
+       },
+       {
+        "$ref": "#/$defs/RadialChart"
+       },
+       {
+        "$ref": "#/$defs/SingleStackedBarChart"
+       },
+       {
+        "$ref": "#/$defs/ScatterChart"
+       },
+       {
+        "$ref": "#/$defs/AreaChart"
+       },
+       {
+        "$ref": "#/$defs/BarChart"
+       },
+       {
+        "$ref": "#/$defs/LineChart"
+       },
+       {
+        "$ref": "#/$defs/Table"
+       },
+       {
+        "$ref": "#/$defs/TagBlock"
+       },
+       {
+        "$ref": "#/$defs/Steps"
+       },
+       {
+        "$ref": "#/$defs/ListBlock"
+       },
+       {
+        "$ref": "#/$defs/FollowUpBlock"
+       },
+       {
+        "$ref": "#/$defs/SectionBlock"
+       },
+       {
+        "$ref": "#/$defs/Tabs"
+       },
+       {
+        "$ref": "#/$defs/Carousel"
+       }
+      ]
+     }
+    }
+   },
+   "required": [
+    "children"
+   ],
+   "additionalProperties": false,
+   "description": "Vertical container for all content in a chat response. Children stack top to bottom automatically."
+  },
+  "TextContent": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string"
+    },
+    "size": {
+     "type": "string",
+     "enum": [
+      "small",
+      "default",
+      "large",
+      "small-heavy",
+      "large-heavy"
+     ]
+    }
+   },
+   "required": [
+    "text"
+   ],
+   "additionalProperties": false,
+   "description": "Text block. Supports markdown. Optional size: \"small\" | \"default\" | \"large\" | \"small-heavy\" | \"large-heavy\"."
+  },
+  "MarkDownRenderer": {
+   "type": "object",
+   "properties": {
+    "textMarkdown": {
+     "type": "string"
+    },
+    "variant": {
+     "type": "string",
+     "enum": [
+      "clear",
+      "card",
+      "sunk"
+     ]
+    }
+   },
+   "required": [
+    "textMarkdown"
+   ],
+   "additionalProperties": false,
+   "description": "Renders markdown text with optional container variant"
+  },
+  "CardHeader": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "subtitle": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false,
+   "description": "Header with optional title and subtitle"
+  },
+  "Callout": {
+   "type": "object",
+   "properties": {
+    "variant": {
+     "type": "string",
+     "enum": [
+      "info",
+      "warning",
+      "error",
+      "success",
+      "neutral"
+     ]
+    },
+    "title": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "visible": {
+     "not": {}
+    }
+   },
+   "required": [
+    "variant",
+    "title",
+    "description"
+   ],
+   "additionalProperties": false,
+   "description": "Callout banner. Optional visible is a reactive $boolean — auto-dismisses after 3s by setting $visible to false."
+  },
+  "TextCallout": {
+   "type": "object",
+   "properties": {
+    "variant": {
+     "type": "string",
+     "enum": [
+      "neutral",
+      "info",
+      "warning",
+      "success",
+      "danger"
+     ]
+    },
+    "title": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false,
+   "description": "Text callout with variant, title, and description"
+  },
+  "CodeBlock": {
+   "type": "object",
+   "properties": {
+    "language": {
+     "type": "string"
+    },
+    "codeString": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "language",
+    "codeString"
+   ],
+   "additionalProperties": false,
+   "description": "Syntax-highlighted code block"
+  },
+  "Separator": {
+   "type": "object",
+   "properties": {
+    "orientation": {
+     "type": "string",
+     "enum": [
+      "horizontal",
+      "vertical"
+     ]
+    },
+    "decorative": {
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false,
+   "description": "Visual divider between content sections"
+  },
+  "HorizontalBarChart": {
+   "type": "object",
+   "properties": {
+    "labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "series": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Series"
+     }
+    },
+    "variant": {
+     "type": "string",
+     "enum": [
+      "grouped",
+      "stacked"
+     ]
+    },
+    "xLabel": {
+     "type": "string"
+    },
+    "yLabel": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "labels",
+    "series"
+   ],
+   "additionalProperties": false,
+   "description": "Horizontal bars; prefer when category labels are long or for ranked lists"
+  },
+  "Series": {
+   "type": "object",
+   "properties": {
+    "category": {
+     "type": "string"
+    },
+    "values": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     }
+    }
+   },
+   "required": [
+    "category",
+    "values"
+   ],
+   "additionalProperties": false,
+   "description": "One data series"
+  },
+  "RadarChart": {
+   "type": "object",
+   "properties": {
+    "labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "series": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Series"
+     }
+    }
+   },
+   "required": [
+    "labels",
+    "series"
+   ],
+   "additionalProperties": false,
+   "description": "Spider/web chart; use for comparing multiple variables across one or more entities"
+  },
+  "PieChart": {
+   "type": "object",
+   "properties": {
+    "labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "values": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     }
+    },
+    "variant": {
+     "type": "string",
+     "enum": [
+      "pie",
+      "donut"
+     ]
+    },
+    "appearance": {
+     "type": "string",
+     "enum": [
+      "circular",
+      "semiCircular"
+     ]
+    }
+   },
+   "required": [
+    "labels",
+    "values"
+   ],
+   "additionalProperties": false,
+   "description": "Circular slices; use plucked arrays: PieChart(data.categories, data.values)"
+  },
+  "RadialChart": {
+   "type": "object",
+   "properties": {
+    "labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "values": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     }
+    }
+   },
+   "required": [
+    "labels",
+    "values"
+   ],
+   "additionalProperties": false,
+   "description": "Radial bars; use plucked arrays: RadialChart(data.categories, data.values)"
+  },
+  "SingleStackedBarChart": {
+   "type": "object",
+   "properties": {
+    "labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "values": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     }
+    }
+   },
+   "required": [
+    "labels",
+    "values"
+   ],
+   "additionalProperties": false,
+   "description": "Single horizontal stacked bar; use plucked arrays: SingleStackedBarChart(data.categories, data.values)"
+  },
+  "ScatterChart": {
+   "type": "object",
+   "properties": {
+    "datasets": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/ScatterSeries"
+     }
+    },
+    "xLabel": {
+     "type": "string"
+    },
+    "yLabel": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "datasets"
+   ],
+   "additionalProperties": false,
+   "description": "X/Y scatter plot; use for correlations, distributions, and clustering"
+  },
+  "ScatterSeries": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "points": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Point"
+     }
+    }
+   },
+   "required": [
+    "name",
+    "points"
+   ],
+   "additionalProperties": false,
+   "description": "Named dataset"
+  },
+  "Point": {
+   "type": "object",
+   "properties": {
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "z": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "x",
+    "y"
+   ],
+   "additionalProperties": false,
+   "description": "Data point with numeric coordinates"
+  },
+  "AreaChart": {
+   "type": "object",
+   "properties": {
+    "labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "series": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Series"
+     }
+    },
+    "variant": {
+     "type": "string",
+     "enum": [
+      "linear",
+      "natural",
+      "step"
+     ]
+    },
+    "xLabel": {
+     "type": "string"
+    },
+    "yLabel": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "labels",
+    "series"
+   ],
+   "additionalProperties": false,
+   "description": "Filled area under lines; use for cumulative totals or volume trends over time"
+  },
+  "BarChart": {
+   "type": "object",
+   "properties": {
+    "labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "series": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Series"
+     }
+    },
+    "variant": {
+     "type": "string",
+     "enum": [
+      "grouped",
+      "stacked"
+     ]
+    },
+    "xLabel": {
+     "type": "string"
+    },
+    "yLabel": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "labels",
+    "series"
+   ],
+   "additionalProperties": false,
+   "description": "Vertical bars; use for comparing values across categories with one or more series"
+  },
+  "LineChart": {
+   "type": "object",
+   "properties": {
+    "labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "series": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Series"
+     }
+    },
+    "variant": {
+     "type": "string",
+     "enum": [
+      "linear",
+      "natural",
+      "step"
+     ]
+    },
+    "xLabel": {
+     "type": "string"
+    },
+    "yLabel": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "labels",
+    "series"
+   ],
+   "additionalProperties": false,
+   "description": "Lines over categories; use for trends and continuous data over time"
+  },
+  "Table": {
+   "type": "object",
+   "properties": {
+    "columns": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Col"
+     }
+    }
+   },
+   "required": [
+    "columns"
+   ],
+   "additionalProperties": false,
+   "description": "Data table — column-oriented. Each Col holds its own data array."
+  },
+  "Col": {
+   "type": "object",
+   "properties": {
+    "label": {
+     "type": "string"
+    },
+    "data": {},
+    "type": {
+     "type": "string",
+     "enum": [
+      "string",
+      "number",
+      "action"
+     ]
+    }
+   },
+   "required": [
+    "label",
+    "data"
+   ],
+   "additionalProperties": false,
+   "description": "Column definition — holds label + data array"
+  },
+  "TagBlock": {
+   "type": "object",
+   "properties": {
+    "tags": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "tags"
+   ],
+   "additionalProperties": false,
+   "description": "tags is an array of strings"
+  },
+  "Steps": {
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/StepsItem"
+     }
+    }
+   },
+   "required": [
+    "items"
+   ],
+   "additionalProperties": false,
+   "description": "Step-by-step guide"
+  },
+  "StepsItem": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "details": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "title",
+    "details"
+   ],
+   "additionalProperties": false,
+   "description": "title and details text for one step"
+  },
+  "ListBlock": {
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/ListItem"
+     }
+    },
+    "variant": {
+     "type": "string",
+     "enum": [
+      "number",
+      "image"
+     ]
+    }
+   },
+   "required": [
+    "items"
+   ],
+   "additionalProperties": false,
+   "description": "A list of items with number or image indicators. Each item can optionally have an action."
+  },
+  "ListItem": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "subtitle": {
+     "type": "string"
+    },
+    "image": {
+     "not": {}
+    },
+    "actionLabel": {
+     "not": {}
+    },
+    "action": {
+     "not": {}
+    }
+   },
+   "required": [
+    "title"
+   ],
+   "additionalProperties": false,
+   "description": "Item in a ListBlock — displays a title with an optional subtitle and image. When action is provided, the item becomes clickable."
+  },
+  "FollowUpBlock": {
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/FollowUpItem"
+     }
+    }
+   },
+   "required": [
+    "items"
+   ],
+   "additionalProperties": false,
+   "description": "List of clickable follow-up suggestions placed at the end of a response"
+  },
+  "FollowUpItem": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "text"
+   ],
+   "additionalProperties": false,
+   "description": "Clickable follow-up suggestion — when clicked, sends text as user message"
+  },
+  "SectionBlock": {
+   "type": "object",
+   "properties": {
+    "sections": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/SectionItem"
+     }
+    },
+    "isFoldable": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "sections"
+   ],
+   "additionalProperties": false,
+   "description": "Collapsible accordion sections. Auto-opens sections as they stream in. Use SectionItem for each section."
+  },
+  "SectionItem": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "type": "string"
+    },
+    "trigger": {
+     "type": "string"
+    },
+    "content": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/TextContent"
+       },
+       {
+        "$ref": "#/$defs/MarkDownRenderer"
+       },
+       {
+        "$ref": "#/$defs/CardHeader"
+       },
+       {
+        "$ref": "#/$defs/Callout"
+       },
+       {
+        "$ref": "#/$defs/TextCallout"
+       },
+       {
+        "$ref": "#/$defs/CodeBlock"
+       },
+       {
+        "$ref": "#/$defs/Separator"
+       },
+       {
+        "$ref": "#/$defs/HorizontalBarChart"
+       },
+       {
+        "$ref": "#/$defs/RadarChart"
+       },
+       {
+        "$ref": "#/$defs/PieChart"
+       },
+       {
+        "$ref": "#/$defs/RadialChart"
+       },
+       {
+        "$ref": "#/$defs/SingleStackedBarChart"
+       },
+       {
+        "$ref": "#/$defs/ScatterChart"
+       },
+       {
+        "$ref": "#/$defs/AreaChart"
+       },
+       {
+        "$ref": "#/$defs/BarChart"
+       },
+       {
+        "$ref": "#/$defs/LineChart"
+       },
+       {
+        "$ref": "#/$defs/Table"
+       },
+       {
+        "$ref": "#/$defs/TagBlock"
+       },
+       {
+        "$ref": "#/$defs/Steps"
+       },
+       {
+        "$ref": "#/$defs/ListBlock"
+       },
+       {
+        "$ref": "#/$defs/FollowUpBlock"
+       }
+      ]
+     }
+    }
+   },
+   "required": [
+    "value",
+    "trigger",
+    "content"
+   ],
+   "additionalProperties": false,
+   "description": "Section with a label and collapsible content — used inside SectionBlock"
+  },
+  "Tabs": {
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/TabItem"
+     }
+    }
+   },
+   "required": [
+    "items"
+   ],
+   "additionalProperties": false,
+   "description": "Tabbed container"
+  },
+  "TabItem": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "type": "string"
+    },
+    "trigger": {
+     "type": "string"
+    },
+    "content": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/TextContent"
+       },
+       {
+        "$ref": "#/$defs/MarkDownRenderer"
+       },
+       {
+        "$ref": "#/$defs/CardHeader"
+       },
+       {
+        "$ref": "#/$defs/Callout"
+       },
+       {
+        "$ref": "#/$defs/TextCallout"
+       },
+       {
+        "$ref": "#/$defs/CodeBlock"
+       },
+       {
+        "$ref": "#/$defs/Separator"
+       },
+       {
+        "$ref": "#/$defs/HorizontalBarChart"
+       },
+       {
+        "$ref": "#/$defs/RadarChart"
+       },
+       {
+        "$ref": "#/$defs/PieChart"
+       },
+       {
+        "$ref": "#/$defs/RadialChart"
+       },
+       {
+        "$ref": "#/$defs/SingleStackedBarChart"
+       },
+       {
+        "$ref": "#/$defs/ScatterChart"
+       },
+       {
+        "$ref": "#/$defs/AreaChart"
+       },
+       {
+        "$ref": "#/$defs/BarChart"
+       },
+       {
+        "$ref": "#/$defs/LineChart"
+       },
+       {
+        "$ref": "#/$defs/Table"
+       },
+       {
+        "$ref": "#/$defs/TagBlock"
+       },
+       {
+        "$ref": "#/$defs/Steps"
+       }
+      ]
+     }
+    }
+   },
+   "required": [
+    "value",
+    "trigger",
+    "content"
+   ],
+   "additionalProperties": false,
+   "description": "value is unique id, trigger is tab label, content is array of components"
+  },
+  "Carousel": {
+   "type": "object",
+   "properties": {
+    "children": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/TextContent"
+        },
+        {
+         "$ref": "#/$defs/MarkDownRenderer"
+        },
+        {
+         "$ref": "#/$defs/CardHeader"
+        },
+        {
+         "$ref": "#/$defs/Callout"
+        },
+        {
+         "$ref": "#/$defs/TextCallout"
+        },
+        {
+         "$ref": "#/$defs/CodeBlock"
+        },
+        {
+         "$ref": "#/$defs/Separator"
+        },
+        {
+         "$ref": "#/$defs/HorizontalBarChart"
+        },
+        {
+         "$ref": "#/$defs/RadarChart"
+        },
+        {
+         "$ref": "#/$defs/PieChart"
+        },
+        {
+         "$ref": "#/$defs/RadialChart"
+        },
+        {
+         "$ref": "#/$defs/SingleStackedBarChart"
+        },
+        {
+         "$ref": "#/$defs/ScatterChart"
+        },
+        {
+         "$ref": "#/$defs/AreaChart"
+        },
+        {
+         "$ref": "#/$defs/BarChart"
+        },
+        {
+         "$ref": "#/$defs/LineChart"
+        },
+        {
+         "$ref": "#/$defs/Table"
+        },
+        {
+         "$ref": "#/$defs/TagBlock"
+        },
+        {
+         "$ref": "#/$defs/Steps"
+        }
+       ]
+      }
+     }
+    },
+    "variant": {
+     "type": "string",
+     "enum": [
+      "card",
+      "sunk"
+     ]
+    }
+   },
+   "required": [
+    "children"
+   ],
+   "additionalProperties": false,
+   "description": "Horizontal scrollable carousel"
+  },
+  "Slice": {
+   "type": "object",
+   "properties": {
+    "category": {
+     "type": "string"
+    },
+    "value": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "category",
+    "value"
+   ],
+   "additionalProperties": false,
+   "description": "One slice with label and numeric value"
+  },
+  "Accordion": {
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/AccordionItem"
+     }
+    }
+   },
+   "required": [
+    "items"
+   ],
+   "additionalProperties": false,
+   "description": "Collapsible sections"
+  },
+  "AccordionItem": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "type": "string"
+    },
+    "trigger": {
+     "type": "string"
+    },
+    "content": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/TextContent"
+       },
+       {
+        "$ref": "#/$defs/MarkDownRenderer"
+       },
+       {
+        "$ref": "#/$defs/CardHeader"
+       },
+       {
+        "$ref": "#/$defs/Callout"
+       },
+       {
+        "$ref": "#/$defs/TextCallout"
+       },
+       {
+        "$ref": "#/$defs/CodeBlock"
+       },
+       {
+        "$ref": "#/$defs/Separator"
+       },
+       {
+        "$ref": "#/$defs/HorizontalBarChart"
+       },
+       {
+        "$ref": "#/$defs/RadarChart"
+       },
+       {
+        "$ref": "#/$defs/PieChart"
+       },
+       {
+        "$ref": "#/$defs/RadialChart"
+       },
+       {
+        "$ref": "#/$defs/SingleStackedBarChart"
+       },
+       {
+        "$ref": "#/$defs/ScatterChart"
+       },
+       {
+        "$ref": "#/$defs/AreaChart"
+       },
+       {
+        "$ref": "#/$defs/BarChart"
+       },
+       {
+        "$ref": "#/$defs/LineChart"
+       },
+       {
+        "$ref": "#/$defs/Table"
+       },
+       {
+        "$ref": "#/$defs/TagBlock"
+       },
+       {
+        "$ref": "#/$defs/Steps"
+       }
+      ]
+     }
+    }
+   },
+   "required": [
+    "value",
+    "trigger",
+    "content"
+   ],
+   "additionalProperties": false,
+   "description": "value is unique id, trigger is section title"
+  },
+  "Tag": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string"
+    },
+    "icon": {
+     "not": {}
+    },
+    "size": {
+     "type": "string",
+     "enum": [
+      "sm",
+      "md",
+      "lg"
+     ]
+    },
+    "variant": {
+     "type": "string",
+     "enum": [
+      "neutral",
+      "info",
+      "success",
+      "warning",
+      "danger"
+     ]
+    }
+   },
+   "required": [
+    "text"
+   ],
+   "additionalProperties": false,
+   "description": "Styled tag/badge with optional icon and variant"
+  }
+ }
+}
