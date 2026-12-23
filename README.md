@@ -8,6 +8,8 @@
 ![PyTorch%20%2F%20ONNX](https://img.shields.io/badge/PyTorch%20%2F%20ONNX-Local%20Embeddings%20%26%20Voice-EE4C2C)
 ![Status](https://img.shields.io/badge/Status-Personal%20R%26D%20(Public%20Mirror)-6366F1)
 
+**Watch the demo (5:49):** [Aether: an AI agent that builds and tests its own tools](https://youtu.be/nrjDiece_Cs) *(recorded on a newer version than this public release)*
+
 **Showcase & Feature Guide:** [Portfolio](https://raj-ai.rajramakalai.workers.dev/) · [Meet Aether](https://raj-ai.rajramakalai.workers.dev/meet-aether) · [Interactive Architecture Visualizer](Aether/docs/cognitive_architecture_visualizer.html) *(the live Aether instance itself stays behind login; only the public overview pages are exposed)*
 
 ---
